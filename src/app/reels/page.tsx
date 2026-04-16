@@ -114,6 +114,8 @@ function ReelCard({ reel, isActive }: { reel: Reel; isActive: boolean }) {
   });
   const [muted, setMuted] = useState(true);
   const [playing, setPlaying] = useState(true);
+  const [showComments, setShowComments] = useState(false);
+  const [showShareModal, setShowShareModal] = useState(false);
 
   const reelUserId = reel.id.toString();
   const following = isFollowing(reelUserId);
@@ -157,6 +159,22 @@ function ReelCard({ reel, isActive }: { reel: Reel; isActive: boolean }) {
     } else {
       followUser(reelUserId);
     }
+  };
+
+  const handleComment = () => {
+    if (!user) {
+      router.push("/login");
+      return;
+    }
+    setShowComments(true);
+  };
+
+  const handleShare = () => {
+    if (!user) {
+      router.push("/login");
+      return;
+    }
+    setShowShareModal(true);
   };
 
   return (
@@ -220,7 +238,7 @@ function ReelCard({ reel, isActive }: { reel: Reel; isActive: boolean }) {
 
         {/* Comment */}
         {!reel.isAd && (
-          <button className="flex flex-col items-center gap-1">
+          <button onClick={handleComment} className="flex flex-col items-center gap-1 hover:opacity-70 transition-opacity">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth={2} className="w-8 h-8">
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 20.25c4.97 0 9-3.694 9-8.25s-4.03-8.25-9-8.25S3 7.444 3 12c0 2.104.859 4.023 2.273 5.48.432.447.74 1.04.586 1.641a4.483 4.483 0 01-.923 1.785A5.969 5.969 0 006 21c1.282 0 2.47-.402 3.445-1.087.81.22 1.668.337 2.555.337z" />
             </svg>
@@ -230,7 +248,7 @@ function ReelCard({ reel, isActive }: { reel: Reel; isActive: boolean }) {
 
         {/* Share */}
         {!reel.isAd && (
-          <button className="flex flex-col items-center gap-1">
+          <button onClick={handleShare} className="flex flex-col items-center gap-1 hover:opacity-70 transition-opacity">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth={2} className="w-8 h-8">
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
             </svg>
@@ -329,6 +347,103 @@ function ReelCard({ reel, isActive }: { reel: Reel; isActive: boolean }) {
           </div>
         )}
       </div>
+
+      {/* Comment Modal */}
+      {showComments && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+          <div className="bg-neutral-950 border border-neutral-800 rounded-2xl w-full max-w-md max-h-[80vh] overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-neutral-800">
+              <h2 className="font-semibold">Comments</h2>
+              <button onClick={() => setShowComments(false)} className="text-neutral-400 hover:text-white">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-6 h-6">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            <div className="overflow-y-auto max-h-[60vh] p-4">
+              <div className="text-center text-neutral-500 py-8">
+                <p className="text-sm">Comments feature coming soon!</p>
+                <p className="text-xs mt-1">Be the first to comment on this reel.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Share Modal */}
+      {showShareModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+          <div className="bg-neutral-950 border border-neutral-800 rounded-2xl w-full max-w-md overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-neutral-800">
+              <h2 className="font-semibold">Share</h2>
+              <button onClick={() => setShowShareModal(false)} className="text-neutral-400 hover:text-white">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-6 h-6">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4">
+              <div className="text-center">
+                <p className="text-sm text-neutral-400 mb-4">Share this reel</p>
+              </div>
+
+              {/* Share Options */}
+              <div className="grid grid-cols-2 gap-3">
+                <button className="flex flex-col items-center gap-2 p-4 bg-neutral-900 rounded-xl hover:bg-neutral-800 transition-colors">
+                  <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center">
+                    📱
+                  </div>
+                  <span className="text-sm font-medium">Messages</span>
+                </button>
+
+                <button className="flex flex-col items-center gap-2 p-4 bg-neutral-900 rounded-xl hover:bg-neutral-800 transition-colors">
+                  <div className="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center">
+                    📘
+                  </div>
+                  <span className="text-sm font-medium">Facebook</span>
+                </button>
+
+                <button className="flex flex-col items-center gap-2 p-4 bg-neutral-900 rounded-xl hover:bg-neutral-800 transition-colors">
+                  <div className="w-10 h-10 bg-sky-500 rounded-full flex items-center justify-center">
+                    🐦
+                  </div>
+                  <span className="text-sm font-medium">Twitter</span>
+                </button>
+
+                <button className="flex flex-col items-center gap-2 p-4 bg-neutral-900 rounded-xl hover:bg-neutral-800 transition-colors">
+                  <div className="w-10 h-10 bg-green-600 rounded-full flex items-center justify-center">
+                    📎
+                  </div>
+                  <span className="text-sm font-medium">Copy Link</span>
+                </button>
+              </div>
+
+              {/* Copy Link Section */}
+              <div className="border-t border-neutral-800 pt-4">
+                <p className="text-sm text-neutral-400 mb-2">Or copy link</p>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={`https://instran.com/reel/${reel.id}`}
+                    readOnly
+                    className="flex-1 bg-neutral-900 border border-neutral-700 rounded-lg px-3 py-2 text-sm text-white outline-none"
+                  />
+                  <button
+                    onClick={() => {
+                      navigator.clipboard.writeText(`https://instran.com/reel/${reel.id}`);
+                      // Could add toast notification here
+                    }}
+                    className="px-4 py-2 bg-neutral-800 text-white font-semibold rounded-lg hover:bg-neutral-700 transition-colors text-sm"
+                  >
+                    Copy
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

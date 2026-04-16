@@ -103,6 +103,14 @@ export default function PostCard({ post }: { post: Post }) {
     const storedLikes = localStorage.getItem(`post_likes_${post.id}`);
     return storedLikes ? parseInt(storedLikes) : post.likes;
   });
+  const [showComments, setShowComments] = useState(false);
+  const [showShareModal, setShowShareModal] = useState(false);
+  const [comments, setComments] = useState([
+    { id: 1, username: "alice_92", text: "Beautiful! 😍", likes: 5 },
+    { id: 2, username: "bob_dev", text: "Great shot!", likes: 2 },
+    { id: 3, username: "carol_art", text: "Love this ❤️", likes: 8 },
+  ]);
+  const [newComment, setNewComment] = useState("");
 
 
 
@@ -123,6 +131,26 @@ export default function PostCard({ post }: { post: Post }) {
     }
     localStorage.setItem("liked_posts", JSON.stringify(likedPosts));
     localStorage.setItem(`post_likes_${post.id}`, newLikeCount.toString());
+  };
+
+  const handleComment = () => {
+    setShowComments(!showComments);
+  };
+
+  const handleShare = () => {
+    setShowShareModal(true);
+  };
+
+  const addComment = () => {
+    if (!newComment.trim()) return;
+    const comment = {
+      id: Date.now(),
+      username: "current_user", // In real app, this would be the logged-in user
+      text: newComment,
+      likes: 0,
+    };
+    setComments([comment, ...comments]);
+    setNewComment("");
   };
 
   return (
@@ -167,10 +195,10 @@ export default function PostCard({ post }: { post: Post }) {
           <button onClick={handleLike} className="hover:opacity-70 transition-opacity active:scale-125 transform transition-transform">
             <HeartIcon filled={liked} />
           </button>
-          <button className="hover:opacity-70 transition-opacity">
+          <button onClick={handleComment} className="hover:opacity-70 transition-opacity">
             <CommentIcon />
           </button>
-          <button className="hover:opacity-70 transition-opacity">
+          <button onClick={handleShare} className="hover:opacity-70 transition-opacity">
             <ShareIcon />
           </button>
         </div>
@@ -197,10 +225,132 @@ export default function PostCard({ post }: { post: Post }) {
 
       {/* Comments */}
       <div className="px-1 pt-1">
-        <button className="text-sm text-neutral-500">
+        <button onClick={handleComment} className="text-sm text-neutral-500 hover:text-neutral-300 transition-colors">
           View all {post.comments} comments
         </button>
       </div>
+
+      {/* Comment Section */}
+      {showComments && (
+        <div className="border-t border-neutral-800 mt-2 pt-3">
+          {/* Add Comment */}
+          <div className="px-1 pb-3 flex gap-2">
+            <input
+              type="text"
+              value={newComment}
+              onChange={(e) => setNewComment(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && addComment()}
+              placeholder="Add a comment..."
+              className="flex-1 bg-neutral-900 border border-neutral-700 rounded-lg px-3 py-2 text-sm text-white placeholder-neutral-500 outline-none focus:border-neutral-500"
+            />
+            <button
+              onClick={addComment}
+              disabled={!newComment.trim()}
+              className="px-4 py-2 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+            >
+              Post
+            </button>
+          </div>
+
+          {/* Comments List */}
+          <div className="space-y-3 px-1">
+            {comments.slice(0, 3).map((comment) => (
+              <div key={comment.id} className="flex gap-2">
+                <div className="w-6 h-6 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-xs font-bold flex-shrink-0">
+                  {comment.username[0].toUpperCase()}
+                </div>
+                <div className="flex-1">
+                  <p className="text-sm">
+                    <span className="font-semibold mr-1">{comment.username}</span>
+                    {comment.text}
+                  </p>
+                  <div className="flex items-center gap-4 mt-1">
+                    <span className="text-xs text-neutral-500">2h</span>
+                    <button className="text-xs text-neutral-500 hover:text-neutral-300 transition-colors">
+                      {comment.likes} likes
+                    </button>
+                    <button className="text-xs text-neutral-500 hover:text-neutral-300 transition-colors">
+                      Reply
+                    </button>
+                  </div>
+                </div>
+                <button className="text-neutral-500 hover:text-red-500 transition-colors">
+                  <HeartIcon filled={false} />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Share Modal */}
+      {showShareModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+          <div className="bg-neutral-950 border border-neutral-800 rounded-2xl w-full max-w-md overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-neutral-800">
+              <h2 className="font-semibold">Share</h2>
+              <button onClick={() => setShowShareModal(false)} className="text-neutral-400 hover:text-white">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-6 h-6">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4">
+              <div className="text-center">
+                <p className="text-sm text-neutral-400 mb-4">Share this post</p>
+              </div>
+
+              {/* Share Options */}
+              <div className="grid grid-cols-2 gap-3">
+                <button className="flex flex-col items-center gap-2 p-4 bg-neutral-900 rounded-xl hover:bg-neutral-800 transition-colors">
+                  <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center">
+                    📱
+                  </div>
+                  <span className="text-sm font-medium">Messages</span>
+                </button>
+
+                <button className="flex flex-col items-center gap-2 p-4 bg-neutral-900 rounded-xl hover:bg-neutral-800 transition-colors">
+                  <div className="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center">
+                    📘
+                  </div>
+                  <span className="text-sm font-medium">Facebook</span>
+                </button>
+
+                <button className="flex flex-col items-center gap-2 p-4 bg-neutral-900 rounded-xl hover:bg-neutral-800 transition-colors">
+                  <div className="w-10 h-10 bg-sky-500 rounded-full flex items-center justify-center">
+                    🐦
+                  </div>
+                  <span className="text-sm font-medium">Twitter</span>
+                </button>
+
+                <button className="flex flex-col items-center gap-2 p-4 bg-neutral-900 rounded-xl hover:bg-neutral-800 transition-colors">
+                  <div className="w-10 h-10 bg-green-600 rounded-full flex items-center justify-center">
+                    📎
+                  </div>
+                  <span className="text-sm font-medium">Copy Link</span>
+                </button>
+              </div>
+
+              {/* Copy Link Section */}
+              <div className="border-t border-neutral-800 pt-4">
+                <p className="text-sm text-neutral-400 mb-2">Or copy link</p>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={`https://instran.com/post/${post.id}`}
+                    readOnly
+                    className="flex-1 bg-neutral-900 border border-neutral-700 rounded-lg px-3 py-2 text-sm text-white outline-none"
+                  />
+                  <button className="px-4 py-2 bg-neutral-800 text-white font-semibold rounded-lg hover:bg-neutral-700 transition-colors text-sm">
+                    Copy
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </article>
   );
 }
