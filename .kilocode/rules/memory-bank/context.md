@@ -17,7 +17,7 @@ The template is a clean Next.js 16 starter with TypeScript and Tailwind CSS 4. I
 - [x] Instagram-like social media app (Instran)
   - Home feed with stories, like/bookmark/share actions (persistent!)
   - Explore page with image grid and hover overlays
-  - Own profile page: stats, highlights, edit modal, suggested users to follow
+  - Own profile page: stats, highlights, edit modal, suggested users, follower/following lists
   - Other users profile page: follow/unfollow, message, audio & video call buttons
   - Reels with clickable profiles, follow buttons, view counts, likes, comments, shares (persistent!)
   - Profile Reels tab sorted by "Most Popular" (views) or "Latest" (timestamp)
@@ -30,7 +30,7 @@ The template is a clean Next.js 16 starter with TypeScript and Tailwind CSS 4. I
 - [x] New user onboarding: 0 followers/following; Facebook friend import
 - [x] Video monetization: $0.25 per 1k views (USD)
 - [x] Payment methods: Binance, Visa, Mastercard, Debit card with management modal
-- [x] Follow/unfollow system persisted in localStorage
+- [x] Follow/unfollow system persisted in localStorage with dynamic count updates
 - [x] Messaging system: send messages, conversation list, unread counts
 - [x] Audio & video call UI with simulated connection
 - [x] Persistent like functionality (hearts and counts saved across sessions)
@@ -38,6 +38,8 @@ The template is a clean Next.js 16 starter with TypeScript and Tailwind CSS 4. I
 - [x] Clickable profile navigation in video feeds (reels) → redirects to user profile
 - [x] Quick authentication redirects to login page when accessing protected content
 - [x] Prominent follow buttons in video feeds with visual feedback
+- [x] Clickable follower/following counts that open user lists in modals
+- [x] Real-time follower/following count updates when users follow/unfollow
 
 ## Current Structure
 
@@ -45,20 +47,20 @@ The template is a clean Next.js 16 starter with TypeScript and Tailwind CSS 4. I
 |----------------|---------|--------|
 | `src/app/page.tsx` | Home feed page | ✅ Ready |
 | `src/app/explore/page.tsx` | Explore grid page | ✅ Ready |
-| `src/app/profile/page.tsx` | Own profile page with edit modal | ✅ Ready |
-| `src/app/profile/[username]/page.tsx` | Other user profile page (follow/message/call) | ✅ Ready |
-| `src/app/reels/page.tsx` | Reels/video feed with follow & view counts | ✅ Ready |
+| `src/app/profile/page.tsx` | Own profile with edit modal, follower/following modals, suggested users | ✅ Ready |
+| `src/app/profile/[username]/page.tsx` | Other user profiles (follow/message/call) | ✅ Ready |
+| `src/app/reels/page.tsx` | Reels with clickable profiles & follow buttons | ✅ Ready |
 | `src/app/monetize/page.tsx` | Monetization dashboard with payment management | ✅ Ready |
 | `src/app/register/page.tsx` | Registration with Google/Facebook OAuth and DOB | ✅ Ready |
 | `src/app/login/page.tsx` | Login page with OAuth options | ✅ Ready |
 | `src/app/inbox/page.tsx` | Inbox conversations and messaging | ✅ Ready |
 | `src/app/layout.tsx` | Root layout with Instran branding | ✅ Ready |
 | `src/components/layout/Sidebar.tsx` | Desktop sidebar + mobile bottom nav (Inbox badge) | ✅ Ready |
-| `src/components/layout/Logo.tsx` | Cute camera logo with gradient | ✅ Ready |
+| `src/components/layout/Logo.tsx` | Cute camera logo with gradient and blush marks | ✅ Ready |
 | `src/components/ui/CallModal.tsx` | Audio/Video call initiation modal | ✅ Ready |
 | `src/components/ui/Stories.tsx` | Stories row | ✅ Ready |
-| `src/components/ui/PostCard.tsx` | Post card with like/comment/share | ✅ Ready |
-| `src/context/AuthContext.tsx` | Auth state with User, PaymentMethod, Conversation, follow/message/call | ✅ Ready |
+| `src/components/ui/PostCard.tsx` | Post card with like/comment/share (persistent) | ✅ Ready |
+| `src/context/AuthContext.tsx` | Auth with follow/unfollow, messaging, dynamic follower counts | ✅ Ready |
 | `.kilocode/` | AI context & recipes | ✅ Ready |
 
 ## Current Focus
@@ -145,4 +147,6 @@ export async function GET() {
 | 2026-04-16 | Added clickable profile navigation in video feeds with follow buttons |
 | 2026-04-16 | Added quick authentication redirects to login page |
 | 2026-04-16 | Made follow buttons more prominent in video feeds |
+| 2026-04-16 | Added clickable follower/following counts that open user list modals |
+| 2026-04-16 | Implemented real-time follower/following count updates on follow/unfollow |
 | 2026-04-16 | All features complete and tested (typecheck + lint pass) |

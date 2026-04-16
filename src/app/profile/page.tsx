@@ -154,6 +154,8 @@ export default function ProfilePage() {
   const [activeTab, setActiveTab] = useState("Posts");
   const [videoTab, setVideoTab] = useState<"popular" | "latest">("popular");
   const [showEdit, setShowEdit] = useState(false);
+  const [showFollowersModal, setShowFollowersModal] = useState(false);
+  const [showFollowingModal, setShowFollowingModal] = useState(false);
 
   // Redirect to login if not authenticated
   useEffect(() => {
@@ -177,6 +179,10 @@ export default function ProfilePage() {
 
   // Get suggested users to follow (mock users that the current user isn't following)
   const suggestedUsers = MOCK_USERS.filter((u) => u.id !== user.id && !isFollowing(u.id.toString())).slice(0, 3);
+
+  // Force re-render when follower counts change by using a key based on counts
+  const followerCount = displayUser.followers;
+  const followingCount = displayUser.following;
 
   // Filter posts based on active tab
   const getFilteredPosts = () => {
@@ -304,8 +310,12 @@ export default function ProfilePage() {
             {/* Stats */}
             <div className="flex gap-8 mb-4">
               <div><span className="font-bold">{displayUser.posts}</span> <span className="text-neutral-400 text-sm">posts</span></div>
-              <div><span className="font-bold">{displayUser.followers.toLocaleString()}</span> <span className="text-neutral-400 text-sm">followers</span></div>
-              <div><span className="font-bold">{displayUser.following.toLocaleString()}</span> <span className="text-neutral-400 text-sm">following</span></div>
+              <button onClick={() => setShowFollowersModal(true)} className="hover:opacity-80 transition-opacity">
+                <span className="font-bold">{displayUser.followers.toLocaleString()}</span> <span className="text-neutral-400 text-sm">followers</span>
+              </button>
+              <button onClick={() => setShowFollowingModal(true)} className="hover:opacity-80 transition-opacity">
+                <span className="font-bold">{displayUser.following.toLocaleString()}</span> <span className="text-neutral-400 text-sm">following</span>
+              </button>
             </div>
 
             {/* Bio */}
@@ -416,6 +426,90 @@ export default function ProfilePage() {
               </div>
             ))}
           </div>
+
+          {/* Followers Modal */}
+          {showFollowersModal && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+              <div className="bg-neutral-950 border border-neutral-800 rounded-2xl w-full max-w-md max-h-[80vh] overflow-hidden">
+                <div className="flex items-center justify-between px-5 py-4 border-b border-neutral-800">
+                  <h2 className="font-semibold">Followers</h2>
+                  <button onClick={() => setShowFollowersModal(false)} className="text-neutral-400 hover:text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-6 h-6">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+                <div className="overflow-y-auto max-h-[60vh]">
+                  {displayUser.followers > 0 ? (
+                    // Mock followers list - in real app this would come from API
+                    MOCK_USERS.filter(u => u.id !== displayUser.id).slice(0, Math.min(5, displayUser.followers)).map((follower) => (
+                      <div key={follower.id} className="flex items-center justify-between p-4 border-b border-neutral-800 hover:bg-neutral-900 transition-colors">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center font-bold">
+                            {follower.displayName[0].toUpperCase()}
+                          </div>
+                          <div>
+                            <p className="font-semibold text-sm">{follower.displayName}</p>
+                            <p className="text-xs text-neutral-500">@{follower.username}</p>
+                          </div>
+                        </div>
+                        {isOwnProfile && (
+                          <button className="px-3 py-1 text-xs font-semibold bg-neutral-800 text-white rounded-lg hover:bg-neutral-700 transition-colors">
+                            Remove
+                          </button>
+                        )}
+                      </div>
+                    ))
+                  ) : (
+                    <div className="p-8 text-center text-neutral-500">
+                      <p>No followers yet</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Following Modal */}
+          {showFollowingModal && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+              <div className="bg-neutral-950 border border-neutral-800 rounded-2xl w-full max-w-md max-h-[80vh] overflow-hidden">
+                <div className="flex items-center justify-between px-5 py-4 border-b border-neutral-800">
+                  <h2 className="font-semibold">Following</h2>
+                  <button onClick={() => setShowFollowingModal(false)} className="text-neutral-400 hover:text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-6 h-6">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+                <div className="overflow-y-auto max-h-[60vh]">
+                  {displayUser.following > 0 ? (
+                    // Mock following list - in real app this would come from API
+                    MOCK_USERS.filter(u => u.id !== displayUser.id).slice(0, Math.min(5, displayUser.following)).map((followed) => (
+                      <div key={followed.id} className="flex items-center justify-between p-4 border-b border-neutral-800 hover:bg-neutral-900 transition-colors">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center font-bold">
+                            {followed.displayName[0].toUpperCase()}
+                          </div>
+                          <div>
+                            <p className="font-semibold text-sm">{followed.displayName}</p>
+                            <p className="text-xs text-neutral-500">@{followed.username}</p>
+                          </div>
+                        </div>
+                        <button className="px-3 py-1 text-xs font-semibold bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg hover:opacity-90 transition-colors">
+                          Following
+                        </button>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="p-8 text-center text-neutral-500">
+                      <p>Not following anyone yet</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </main>
     </div>

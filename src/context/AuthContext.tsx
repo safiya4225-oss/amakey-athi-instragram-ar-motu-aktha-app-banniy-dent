@@ -82,7 +82,7 @@ const BASE_USER: User = {
 };
 
 // Mock users for reels/explore and profiles
-export const MOCK_USERS: User[] = [
+export let MOCK_USERS: User[] = [
   {
     id: "alice_92",
     username: "alice_92",
@@ -286,15 +286,41 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const followUser = (targetUserId: string) => {
     if (!user) return;
     const newFollows = new Set(followedUsers);
-    newFollows.add(targetUserId);
-    persistFollows(newFollows);
+    if (!newFollows.has(targetUserId)) {
+      newFollows.add(targetUserId);
+      persistFollows(newFollows);
+
+      // Update user's following count
+      const updatedUser = { ...user, following: user.following + 1 };
+      persistUser(updatedUser);
+
+      // In a real app, this would also update the target user's follower count on the server
+      // For demo purposes, we'll update the MOCK_USERS array
+      const userIndex = MOCK_USERS.findIndex(u => u.id.toString() === targetUserId);
+      if (userIndex >= 0) {
+        MOCK_USERS[userIndex] = { ...MOCK_USERS[userIndex], followers: MOCK_USERS[userIndex].followers + 1 };
+      }
+    }
   };
 
   const unfollowUser = (targetUserId: string) => {
     if (!user) return;
     const newFollows = new Set(followedUsers);
-    newFollows.delete(targetUserId);
-    persistFollows(newFollows);
+    if (newFollows.has(targetUserId)) {
+      newFollows.delete(targetUserId);
+      persistFollows(newFollows);
+
+      // Update user's following count
+      const updatedUser = { ...user, following: Math.max(0, user.following - 1) };
+      persistUser(updatedUser);
+
+      // In a real app, this would also update the target user's follower count on the server
+      // For demo purposes, we'll update the MOCK_USERS array
+      const userIndex = MOCK_USERS.findIndex(u => u.id.toString() === targetUserId);
+      if (userIndex >= 0) {
+        MOCK_USERS[userIndex] = { ...MOCK_USERS[userIndex], followers: Math.max(0, MOCK_USERS[userIndex].followers - 1) };
+      }
+    }
   };
 
   const isFollowing = (targetUserId: string) => {
