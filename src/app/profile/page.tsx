@@ -175,17 +175,6 @@ export default function ProfilePage() {
   // Get suggested users to follow (mock users that the current user isn't following)
   const suggestedUsers = MOCK_USERS.filter((u) => u.id !== user?.id && !isFollowing(u.id)).slice(0, 3);
 
-  // Helper to check if following displayUser when viewing own profile (for suggested section)
-  const isFollowingDisplayUser = isFollowing(displayUser.id);
-
-  const isOwnProfile = !!user;
-
-  // Get suggested users to follow (mock users that the current user isn't following)
-  const suggestedUsers = MOCK_USERS.filter((u) => u.id !== user?.id && !isFollowing(u.id)).slice(0, 3);
-
-  // Helper to check if following displayUser when viewing own profile (for suggested section)
-  const isFollowingDisplayUser = isFollowing(displayUser.id);
-
   // Filter posts based on active tab
   const getFilteredPosts = () => {
     let filtered = profilePosts;
@@ -278,11 +267,9 @@ export default function ProfilePage() {
                 </>
               ) : (
                 <>
-                  <button onClick={() => setFollowing((f) => !f)} className={`px-4 py-1.5 text-sm font-semibold rounded-xl transition-colors flex items-center gap-2 ${following ? "bg-neutral-800 text-white hover:bg-neutral-700" : "bg-gradient-to-r from-purple-600 to-pink-600 text-white hover:opacity-90"}`}>
-                    {following ? "Following" : "Follow"}
-                    {!following && (
-                      <span className="text-xs bg-white/20 px-1.5 py-0.5 rounded border border-white/30" title="Verified ID">ID</span>
-                    )}
+                  <button onClick={() => {}} className={`px-4 py-1.5 text-sm font-semibold rounded-xl transition-colors flex items-center gap-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white hover:opacity-90`}>
+                    Follow
+                    <span className="text-xs bg-white/20 px-1.5 py-0.5 rounded border border-white/30" title="Verified ID">ID</span>
                   </button>
                   <button className="px-4 py-1.5 text-sm font-semibold rounded-xl bg-neutral-800 text-white hover:bg-neutral-700 transition-colors">
                     Message
@@ -343,6 +330,33 @@ export default function ProfilePage() {
               <span className="text-xs text-neutral-400">New</span>
             </div>
           </div>
+
+          {/* Suggested Users (only show on own profile if not following many) */}
+          {isOwnProfile && suggestedUsers.length > 0 && (
+            <div className="mb-6 px-4 md:px-6">
+              <h3 className="text-lg font-semibold mb-4">Suggested for you</h3>
+              <div className="grid grid-cols-3 gap-4">
+                {suggestedUsers.map((suggestedUser) => (
+                  <div key={suggestedUser.id} className="flex flex-col items-center gap-3 p-4 bg-neutral-900 rounded-xl border border-neutral-800">
+                    <div className="w-16 h-16 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-lg font-bold">
+                      {suggestedUser.displayName[0].toUpperCase()}
+                    </div>
+                    <div className="text-center">
+                      <p className="font-semibold text-sm">{suggestedUser.displayName}</p>
+                      <p className="text-xs text-neutral-400">@{suggestedUser.username}</p>
+                      <p className="text-xs text-neutral-500 mt-1">{suggestedUser.followers.toLocaleString()} followers</p>
+                    </div>
+                    <button
+                      onClick={() => followUser(suggestedUser.id)}
+                      className="w-full py-1.5 text-sm font-semibold rounded-lg bg-gradient-to-r from-purple-600 to-pink-600 text-white hover:opacity-90 transition-opacity"
+                    >
+                      Follow
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Main Tabs */}
           <div className="flex border-b border-neutral-800">

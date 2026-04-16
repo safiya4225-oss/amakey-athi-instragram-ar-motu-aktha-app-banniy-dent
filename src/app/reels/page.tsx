@@ -89,14 +89,37 @@ function formatCount(n: number) {
 type Reel = typeof reels[number];
 
 function ReelCard({ reel, isActive }: { reel: Reel; isActive: boolean }) {
-  const [liked, setLiked] = useState(false);
-  const [likeCount, setLikeCount] = useState(reel.likes);
+  const [liked, setLiked] = useState(() => {
+    // Check if this reel was liked (stored in localStorage)
+    const likedReels = JSON.parse(localStorage.getItem("liked_reels") || "[]");
+    return likedReels.includes(reel.id);
+  });
+  const [likeCount, setLikeCount] = useState(() => {
+    // Get like count from localStorage or use reel.likes
+    const storedLikes = localStorage.getItem(`reel_likes_${reel.id}`);
+    return storedLikes ? parseInt(storedLikes) : reel.likes;
+  });
   const [muted, setMuted] = useState(true);
   const [playing, setPlaying] = useState(true);
   const [following, setFollowing] = useState(false);
 
   const handleLike = () => {
-    setLiked((p) => { setLikeCount((c) => p ? c - 1 : c + 1); return !p; });
+    const newLiked = !liked;
+    const newLikeCount = newLiked ? likeCount + 1 : likeCount - 1;
+
+    setLiked(newLiked);
+    setLikeCount(newLikeCount);
+
+    // Store like state and count in localStorage
+    const likedReels = JSON.parse(localStorage.getItem("liked_reels") || "[]");
+    if (newLiked) {
+      likedReels.push(reel.id);
+    } else {
+      const index = likedReels.indexOf(reel.id);
+      if (index > -1) likedReels.splice(index, 1);
+    }
+    localStorage.setItem("liked_reels", JSON.stringify(likedReels));
+    localStorage.setItem(`reel_likes_${reel.id}`, newLikeCount.toString());
   };
 
   return (

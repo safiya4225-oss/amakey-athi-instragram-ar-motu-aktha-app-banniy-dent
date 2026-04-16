@@ -15,23 +15,26 @@ The template is a clean Next.js 16 starter with TypeScript and Tailwind CSS 4. I
 - [x] Memory bank documentation
 - [x] Recipe system for common features
 - [x] Instagram-like social media app (Instran)
-  - Home feed with stories, like/bookmark/share actions
+  - Home feed with stories, like/bookmark/share actions (now persistent!)
   - Explore page with image grid and hover overlays
-  - Own profile page: stats, highlights, edit modal (avatar, cover, name, username, bio, DOB)
+  - Own profile page: stats, highlights, edit modal (avatar, cover, name, username, bio, DOB), suggested users to follow
   - Other users profile page: follow/unfollow, message, audio & video call buttons
-  - Reels with follow/unfollow creators, view counts, likes, comments, shares
+  - Reels with follow/unfollow creators, view counts, likes, comments, shares (now persistent!)
   - Profile Reels tab sorted by "Most Popular" (views) or "Latest" (timestamp)
   - Inbox page with conversations list and messaging
   - Audio/Video call initiation modal
   - Responsive sidebar (desktop) + bottom nav (mobile) with Inbox icon and unread badge
-  - Cute camera logo with gradient
+  - Cute camera logo with gradient and blush marks
+- [x] Profile editing (username, bio, avatar, cover, DOB) with instant save
 - [x] OAuth signup (Google/Facebook) generates unique user IDs, saves DOB
 - [x] New user onboarding: 0 followers/following; Facebook friend import (50 friends)
 - [x] Video monetization: $0.25 per 1k views (USD)
-- [x] Payout methods: Binance, Visa, Mastercard, Debit card with management modal
+- [x] Payment methods: Binance, Visa, Mastercard, Debit card with management modal
 - [x] Follow/unfollow system persisted in localStorage
 - [x] Messaging system: send messages, conversation list, unread counts
 - [x] Audio & video call UI with simulated connection
+- [x] Persistent like functionality (hearts and counts saved across sessions)
+- [x] Suggested users section on profile for new users to discover people to follow
 
 ## Current Structure
 

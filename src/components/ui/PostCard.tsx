@@ -91,15 +91,35 @@ function BookmarkIcon({ saved }: { saved: boolean }) {
 }
 
 export default function PostCard({ post }: { post: Post }) {
-  const [liked, setLiked] = useState(false);
+  const [liked, setLiked] = useState(() => {
+    // Check if this post was liked (stored in localStorage)
+    const likedPosts = JSON.parse(localStorage.getItem("liked_posts") || "[]");
+    return likedPosts.includes(post.id);
+  });
   const [saved, setSaved] = useState(false);
-  const [likeCount, setLikeCount] = useState(post.likes);
+  const [likeCount, setLikeCount] = useState(() => {
+    // Get like count from localStorage or use post.likes
+    const storedLikes = localStorage.getItem(`post_likes_${post.id}`);
+    return storedLikes ? parseInt(storedLikes) : post.likes;
+  });
 
   const handleLike = () => {
-    setLiked((prev) => {
-      setLikeCount((c) => (prev ? c - 1 : c + 1));
-      return !prev;
-    });
+    const newLiked = !liked;
+    const newLikeCount = newLiked ? likeCount + 1 : likeCount - 1;
+
+    setLiked(newLiked);
+    setLikeCount(newLikeCount);
+
+    // Store like state and count in localStorage
+    const likedPosts = JSON.parse(localStorage.getItem("liked_posts") || "[]");
+    if (newLiked) {
+      likedPosts.push(post.id);
+    } else {
+      const index = likedPosts.indexOf(post.id);
+      if (index > -1) likedPosts.splice(index, 1);
+    }
+    localStorage.setItem("liked_posts", JSON.stringify(likedPosts));
+    localStorage.setItem(`post_likes_${post.id}`, newLikeCount.toString());
   };
 
   return (
