@@ -6,8 +6,7 @@
 
 The template is a clean Next.js 16 starter with TypeScript and Tailwind CSS 4. It's ready for AI-assisted expansion to build any type of application.
 
-## Recent
-Completed
+## Recently Completed
 
 - [x] Base Next.js 16 setup with App Router
 - [x] TypeScript configuration with strict mode
@@ -18,19 +17,21 @@ Completed
 - [x] Instagram-like social media app (Instran)
   - Home feed with stories, like/bookmark/share actions
   - Explore page with image grid and hover overlays
-  - Profile page with stats, highlights, tabs, user ID display, Most Popular/Latest video sorting
-  - Responsive sidebar (desktop) + bottom nav (mobile)
+  - Own profile page: stats, highlights, edit modal (avatar, cover, name, username, bio, DOB)
+  - Other users profile page: follow/unfollow, message, audio & video call buttons
+  - Reels with follow/unfollow creators, view counts, likes, comments, shares
+  - Profile Reels tab sorted by "Most Popular" (views) or "Latest" (timestamp)
+  - Inbox page with conversations list and messaging
+  - Audio/Video call initiation modal
+  - Responsive sidebar (desktop) + bottom nav (mobile) with Inbox icon and unread badge
   - Cute camera logo with gradient
-- [x] Profile editing with save (username, bio, avatar, cover, DOB)
-- [x] Google & Facebook OAuth signup with unique user IDs and DOB
-- [x] Video monetization: $0.25 per 1k views
-- [x] Payment methods: Binance, Visa, Mastercard, Debit card with management modal
-- [x] New users start with 0 followers/following (no mock data)
-- [x] Reels page: follow/unfollow creators, view counts displayed
-- [x] Profile Reels tab: "Most Popular" (by views) and "Latest" (by date) filtering
-- [x] ID badge verification on follow button
-- [x] Facebook friend import during signup (simulated 50 friends, 5 follows)
-- [x] Full mobile responsiveness verified
+- [x] OAuth signup (Google/Facebook) generates unique user IDs, saves DOB
+- [x] New user onboarding: 0 followers/following; Facebook friend import (50 friends)
+- [x] Video monetization: $0.25 per 1k views (USD)
+- [x] Payout methods: Binance, Visa, Mastercard, Debit card with management modal
+- [x] Follow/unfollow system persisted in localStorage
+- [x] Messaging system: send messages, conversation list, unread counts
+- [x] Audio & video call UI with simulated connection
 
 ## Current Structure
 
@@ -38,33 +39,39 @@ Completed
 |----------------|---------|--------|
 | `src/app/page.tsx` | Home feed page | ✅ Ready |
 | `src/app/explore/page.tsx` | Explore grid page | ✅ Ready |
-| `src/app/profile/page.tsx` | Profile page with edit modal and user ID display | ✅ Ready |
+| `src/app/profile/page.tsx` | Own profile page with edit modal | ✅ Ready |
+| `src/app/profile/[username]/page.tsx` | Other user profile page (follow/message/call) | ✅ Ready |
+| `src/app/reels/page.tsx` | Reels/video feed with follow & view counts | ✅ Ready |
 | `src/app/monetize/page.tsx` | Monetization dashboard with payment management | ✅ Ready |
 | `src/app/register/page.tsx` | Registration with Google/Facebook OAuth and DOB | ✅ Ready |
 | `src/app/login/page.tsx` | Login page with OAuth options | ✅ Ready |
-| `src/app/reels/page.tsx` | Reels/video feed page | ✅ Ready |
+| `src/app/inbox/page.tsx` | Inbox conversations and messaging | ✅ Ready |
 | `src/app/layout.tsx` | Root layout with Instran branding | ✅ Ready |
-| `src/components/layout/Sidebar.tsx` | Desktop sidebar + mobile bottom nav | ✅ Ready |
+| `src/components/layout/Sidebar.tsx` | Desktop sidebar + mobile bottom nav (Inbox badge) | ✅ Ready |
 | `src/components/layout/Logo.tsx` | Cute camera logo with gradient | ✅ Ready |
+| `src/components/ui/CallModal.tsx` | Audio/Video call initiation modal | ✅ Ready |
 | `src/components/ui/Stories.tsx` | Stories row | ✅ Ready |
 | `src/components/ui/PostCard.tsx` | Post card with like/comment/share | ✅ Ready |
-| `src/context/AuthContext.tsx` | Auth state with User, PaymentMethod types, DOB support | ✅ Ready |
+| `src/context/AuthContext.tsx` | Auth state with User, PaymentMethod, Conversation, follow/message/call | ✅ Ready |
 | `.kilocode/` | AI context & recipes | ✅ Ready |
 
 ## Current Focus
 
-Instran - Full-featured social media app:
-- Dark theme, Instagram-like UI with Stories, Feed, Explore, Reels, Profile
-- Profile edit (avatar, cover, name, username, bio, DOB) with instant save
-- OAuth signup: Google & Facebook generate unique user IDs, auto-generate email/username
-- Video Reels with follow/unfollow creators, view counts, likes, comments, shares
-- Profile Reels tab sorted by "Most Popular" (views) or "Latest" (timestamp)
-- All new users start with 0 followers/following (realistic onboarding)
+Instran - Full-featured social media platform:
+- Dark theme, Instagram-style UI with Stories, Feed, Explore, Reels, Profile, Inbox
+- Own profile: edit avatar/cover, name, username, bio, DOB; view stats, highlights, posts grid
+- Other users profile: Follow/Unfollow, Message, Audio Call, Video Call actions
+- Reels: vertical video feed with like/comment/share/view counts, follow creator button
+- Profile Reels: sortable by Most Popular (views) or Latest (upload date)
+- Inbox: conversation list with unread badges, real-time message sending
+- Calls: initiate audio or video calls with simulated call screen
+- Follow system: persist followed users, toggle follow state
+- Messaging: private messages stored in localStorage, conversation tracking
 - Monetization: $0.25 per 1k views, payout via Binance/Visa/Mastercard/Debit
-- Payment method management: add/edit anytime
-- Facebook friend import during registration (simulates importing 50 friends)
-- Fully mobile-responsive (desktop sidebar, mobile bottom nav)
-- Cute camera logo with gradient branding
+- OAuth: Google/Facebook signup with unique IDs, auto-generated usernames/emails
+- Facebook friend import: simulate finding 50 friends, auto-follow 5 creators
+- Mobile-first responsive: desktop sidebar, mobile bottom nav with Inbox badge
+- Cute camera logo; gradient branding purple→pink→orange
 
 ## Quick Start Guide
 
@@ -124,4 +131,9 @@ export async function GET() {
 | 2026-04-16 | Fixed OAuth: Google/Facebook now generate unique user IDs (timestamp-based) |
 | 2026-04-16 | Fixed register to save dateOfBirth to user profile |
 | 2026-04-16 | Verified mobile responsiveness across all pages |
-| 2026-04-16 | New features: zero-follower onboarding, reels follow/view counts, profile video sorting (popular/latest), ID badge on follow, Facebook friend import |
+| 2026-04-16 | Added follow/unfollow system, reels view counts, profile video sorting (popular/latest), ID badge |
+| 2026-04-16 | Added Facebook friend import during signup |
+| 2026-04-16 | Implemented Inbox page with conversation list and messaging |
+| 2026-04-16 | Implemented audio/video call initiation modal |
+| 2026-04-16 | Updated sidebar with Inbox icon and unread badge |
+| 2026-04-16 | All features complete and tested (typecheck + lint pass) |

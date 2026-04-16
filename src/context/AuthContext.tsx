@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { createContext, useContext, useState, ReactNode } from "react";
 
 export interface User {
   id: string;
@@ -27,6 +27,23 @@ export interface PaymentMethod {
   isDefault: boolean;
 }
 
+export interface Conversation {
+  id: string;
+  participant: User;
+  lastMessage: string;
+  lastMessageTime: Date;
+  unread: number;
+}
+
+export interface Message {
+  id: string;
+  senderId: string;
+  receiverId: string;
+  content: string;
+  timestamp: Date;
+  read: boolean;
+}
+
 interface AuthContextType {
   user: User | null;
   isLoading: boolean;
@@ -36,6 +53,13 @@ interface AuthContextType {
   loginWithFacebook: () => Promise<void>;
   logout: () => void;
   updateProfile: (updates: Partial<User>) => void;
+  followUser: (targetUserId: string) => void;
+  unfollowUser: (targetUserId: string) => void;
+  isFollowing: (targetUserId: string) => boolean;
+  conversations: Conversation[];
+  sendMessage: (receiverId: string, content: string) => void;
+  unreadCount: number;
+  MOCK_USERS: User[];
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -57,22 +81,73 @@ const BASE_USER: User = {
   paymentMethods: [],
 };
 
-const MOCK_USER: User = {
-  id: "user_1",
-  username: "yourhandle",
-  displayName: "Your Name",
-  email: "you@example.com",
-  avatar: null,
-  coverPhoto: null,
-  bio: "Living the best life 🌟\nPhotography | Travel | Food\n📍 Mumbai, India",
-  dateOfBirth: "1990-01-01",
-  followers: 1234,
-  following: 567,
-  posts: 9,
-  verified: false,
-  isMonetized: false,
-  paymentMethods: [],
-};
+// Mock users for reels/explore and profiles
+export const MOCK_USERS: User[] = [
+  {
+    id: "alice_92",
+    username: "alice_92",
+    displayName: "Alice",
+    email: "alice@example.com",
+    avatar: null,
+    coverPhoto: null,
+    bio: "Travel enthusiast 🌍 Photography | Travel",
+    dateOfBirth: "1995-03-15",
+    followers: 12500,
+    following: 340,
+    posts: 42,
+    verified: true,
+    isMonetized: true,
+    paymentMethods: [],
+  },
+  {
+    id: "bob_dev",
+    username: "bob_dev",
+    displayName: "Bob Developer",
+    email: "bob@example.com",
+    avatar: null,
+    coverPhoto: null,
+    bio: "Full-stack dev | Open source lover",
+    dateOfBirth: "1992-07-22",
+    followers: 8900,
+    following: 210,
+    posts: 28,
+    verified: false,
+    isMonetized: true,
+    paymentMethods: [],
+  },
+  {
+    id: "carol_art",
+    username: "carol_art",
+    displayName: "Carol Art",
+    email: "carol@example.com",
+    avatar: null,
+    coverPhoto: null,
+    bio: "Digital artist | Commissions open",
+    dateOfBirth: "1998-11-05",
+    followers: 25000,
+    following: 180,
+    posts: 63,
+    verified: true,
+    isMonetized: true,
+    paymentMethods: [],
+  },
+  {
+    id: "dave_photo",
+    username: "dave_photo",
+    displayName: "Dave Photography",
+    email: "dave@example.com",
+    avatar: null,
+    coverPhoto: null,
+    bio: "Capturing moments 📸",
+    dateOfBirth: "1990-01-20",
+    followers: 45200,
+    following: 567,
+    posts: 156,
+    verified: true,
+    isMonetized: true,
+    paymentMethods: [],
+  },
+];
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(() => {
@@ -85,16 +160,57 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   });
   const [isLoading, setIsLoading] = useState(false);
+  const [followedUsers, setFollowedUsers] = useState<Set<string>>(() => {
+    if (typeof window === "undefined") return new Set();
+    try {
+      const stored = localStorage.getItem("instaclone_follows");
+      return stored ? new Set(JSON.parse(stored)) : new Set();
+    } catch {
+      return new Set();
+    }
+  });
+  const [conversations, setConversations] = useState<Conversation[]>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const stored = localStorage.getItem("instaclone_conversations");
+      return stored ? JSON.parse(stored) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [messages, setMessages] = useState<Message[]>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const stored = localStorage.getItem("instaclone_messages");
+      return stored ? JSON.parse(stored).map((m: any) => ({ ...m, timestamp: new Date(m.timestamp) })) : [];
+    } catch {
+      return [];
+    }
+  });
 
   const persistUser = (u: User) => {
     setUser(u);
     localStorage.setItem("instaclone_user", JSON.stringify(u));
   };
 
-   const login = async (email: string, _password: string): Promise<boolean> => {
+  const persistFollows = (follows: Set<string>) => {
+    setFollowedUsers(follows);
+    localStorage.setItem("instaclone_follows", JSON.stringify(Array.from(follows)));
+  };
+
+  const persistConversations = (convs: Conversation[]) => {
+    setConversations(convs);
+    localStorage.setItem("instaclone_conversations", JSON.stringify(convs));
+  };
+
+  const persistMessages = (msgs: Message[]) => {
+    setMessages(msgs);
+    localStorage.setItem("instaclone_messages", JSON.stringify(msgs));
+  };
+
+  const login = async (email: string, _password: string): Promise<boolean> => {
     setIsLoading(true);
     await new Promise((r) => setTimeout(r, 800));
-    // Mock: accept any credentials - new login starts fresh
     persistUser({
       ...BASE_USER,
       id: `user_${Date.now()}`,
@@ -125,11 +241,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loginWithGoogle = async () => {
     setIsLoading(true);
     await new Promise((r) => setTimeout(r, 800));
-    // Simulate OAuth - in real app, this would come from Google OAuth response
     const googleId = `google_${Date.now()}`;
     const email = `user${Date.now()}@gmail.com`;
     persistUser({
-      ...MOCK_USER,
+      ...BASE_USER,
       id: googleId,
       username: `google_user_${Date.now()}`,
       email,
@@ -143,11 +258,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loginWithFacebook = async () => {
     setIsLoading(true);
     await new Promise((r) => setTimeout(r, 800));
-    // Simulate OAuth - in real app, this would come from Facebook OAuth response
     const facebookId = `fb_${Date.now()}`;
     const email = `user${Date.now()}@facebook.com`;
     persistUser({
-      ...MOCK_USER,
+      ...BASE_USER,
       id: facebookId,
       username: `fb_user_${Date.now()}`,
       email,
@@ -169,8 +283,98 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     persistUser(updated);
   };
 
+  const followUser = (targetUserId: string) => {
+    if (!user) return;
+    const newFollows = new Set(followedUsers);
+    newFollows.add(targetUserId);
+    persistFollows(newFollows);
+  };
+
+  const unfollowUser = (targetUserId: string) => {
+    if (!user) return;
+    const newFollows = new Set(followedUsers);
+    newFollows.delete(targetUserId);
+    persistFollows(newFollows);
+  };
+
+  const isFollowing = (targetUserId: string) => {
+    return followedUsers.has(targetUserId);
+  };
+
+  const sendMessage = (receiverId: string, content: string) => {
+    if (!user) return;
+    const newMsg: Message = {
+      id: `msg_${Date.now()}`,
+      senderId: user.id,
+      receiverId,
+      content,
+      timestamp: new Date(),
+      read: false,
+    };
+    const updatedMsgs = [...messages, newMsg];
+    persistMessages(updatedMsgs);
+
+    const existingConvoIdx = conversations.findIndex((c) => c.participant.id === receiverId);
+    let updatedConvos: Conversation[];
+    if (existingConvoIdx >= 0) {
+      updatedConvos = [...conversations];
+      updatedConvos[existingConvoIdx] = {
+        ...updatedConvos[existingConvoIdx],
+        lastMessage: content,
+        lastMessageTime: new Date(),
+        unread: updatedConvos[existingConvoIdx].unread + 1,
+      };
+    } else {
+      const receiver = MOCK_USERS.find((u) => u.id === receiverId) || {
+        id: receiverId,
+        username: receiverId,
+        displayName: receiverId,
+        email: "",
+        avatar: null,
+        coverPhoto: null,
+        bio: "",
+        dateOfBirth: "",
+        followers: 0,
+        following: 0,
+        posts: 0,
+        verified: false,
+        isMonetized: false,
+        paymentMethods: [],
+      };
+      updatedConvos = [
+        {
+          id: `conv_${Date.now()}`,
+          participant: receiver,
+          lastMessage: content,
+          lastMessageTime: new Date(),
+          unread: 1,
+        },
+        ...conversations,
+      ];
+    }
+    persistConversations(updatedConvos);
+  };
+
+  const unreadCount = conversations.reduce((acc, c) => acc + c.unread, 0);
+
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, register, loginWithGoogle, loginWithFacebook, logout, updateProfile }}>
+    <AuthContext.Provider value={{
+      user,
+      isLoading,
+      login,
+      register,
+      loginWithGoogle,
+      loginWithFacebook,
+      logout,
+      updateProfile,
+      followUser,
+      unfollowUser,
+      isFollowing,
+      conversations,
+      sendMessage,
+      unreadCount,
+      MOCK_USERS,
+    }}>
       {children}
     </AuthContext.Provider>
   );
