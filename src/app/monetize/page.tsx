@@ -4,20 +4,106 @@ import { useState } from "react";
 import Sidebar from "@/components/layout/Sidebar";
 import { useAuth } from "@/context/AuthContext";
 
+type PaymentType = "binance" | "visa" | "mastercard" | "debit_card";
+
+interface PaymentMethod {
+  id: string;
+  type: PaymentType;
+  label: string;
+  last4?: string;
+  isDefault: boolean;
+}
+
+function PaymentMethodModal({ onClose, onSave }: { onClose: () => void; onSave: (method: Omit<PaymentMethod, "id" | "isDefault">) => void }) {
+  const [type, setType] = useState<PaymentType>("visa");
+  const [label, setLabel] = useState("");
+  const [last4, setLast4] = useState("");
+
+  const handleSave = () => {
+    if (!label) return;
+    onSave({ type, label, last4: last4 || undefined });
+    onClose();
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+      <div className="bg-neutral-950 border border-neutral-800 rounded-2xl w-full max-w-md overflow-hidden">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-neutral-800">
+          <button onClick={onClose} className="text-neutral-400 hover:text-white">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-6 h-6">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+          <h2 className="font-semibold">Add Payout Method</h2>
+          <button onClick={handleSave} className="text-blue-400 font-semibold text-sm hover:text-blue-300">Add</button>
+        </div>
+
+        <div className="p-5 flex flex-col gap-4">
+          <div>
+            <label className="text-xs text-neutral-400 mb-2 block">Card/Account Type</label>
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                { value: "visa", label: "Visa", icon: "💳" },
+                { value: "mastercard", label: "Mastercard", icon: "💳" },
+                { value: "debit_card", label: "Debit Card", icon: "💳" },
+                { value: "binance", label: "Binance", icon: "🔵" },
+              ].map((opt) => (
+                <button
+                  key={opt.value}
+                  onClick={() => setType(opt.value as PaymentType)}
+                  className={`flex items-center gap-2 p-3 rounded-xl border transition-colors ${type === opt.value ? "border-blue-500 bg-blue-500/10" : "border-neutral-700 bg-neutral-900 hover:border-neutral-600"}`}
+                >
+                  <span>{opt.icon}</span>
+                  <span className="text-sm">{opt.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label className="text-xs text-neutral-400 mb-2 block">Card/Account Label</label>
+            <input
+              type="text"
+              placeholder={type === "binance" ? "Binance Account ID / Email" : "Card Nickname (e.g., Personal Visa)"}
+              value={label}
+              onChange={(e) => setLabel(e.target.value)}
+              className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-4 py-2.5 text-sm text-white outline-none focus:border-neutral-500 transition-colors"
+            />
+          </div>
+
+          {(type === "visa" || type === "mastercard" || type === "debit_card") && (
+            <div>
+              <label className="text-xs text-neutral-400 mb-2 block">Last 4 Digits (optional)</label>
+              <input
+                type="text"
+                placeholder="1234"
+                maxLength={4}
+                value={last4}
+                onChange={(e) => setLast4(e.target.value.replace(/\D/g, ""))}
+                className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-4 py-2.5 text-sm text-white outline-none focus:border-neutral-500 transition-colors"
+              />
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const earnCards = [
   {
     icon: "💰",
     title: "Ad Revenue",
     desc: "Earn money from ads shown on your videos and reels.",
-    earning: "₹0.50 – ₹5 per 1000 views",
+    earning: "$0.25 per 1k views",
     enabled: false,
-    requirement: "10,000 followers + 600K min views/month",
+    requirement: "1,000 followers + 10K min views/month",
   },
   {
     icon: "⭐",
     title: "Creator Badges",
     desc: "Fans can send you badges during live videos.",
-    earning: "₹1 – ₹500 per badge",
+    earning: "$1 – $20 per badge",
     enabled: true,
     requirement: "1,000 followers",
   },
@@ -33,23 +119,24 @@ const earnCards = [
     icon: "🔔",
     title: "Subscriptions",
     desc: "Offer exclusive content to paid subscribers.",
-    earning: "₹99 – ₹999/month per subscriber",
+    earning: "$2 – $15/month per subscriber",
     enabled: false,
     requirement: "10,000 followers",
   },
 ];
 
 const stats = [
-  { label: "Total Earnings", value: "₹2,450", change: "+12%", positive: true },
-  { label: "This Month", value: "₹680", change: "+5%", positive: true },
+  { label: "Total Earnings", value: "$24.50", change: "+12%", positive: true },
+  { label: "This Month", value: "$6.80", change: "+5%", positive: true },
   { label: "Views", value: "124K", change: "+32%", positive: true },
-  { label: "Estimated Next Payout", value: "₹340", change: "Apr 30", positive: true },
+  { label: "Estimated Next Payout", value: "$3.40", change: "Apr 30", positive: true },
 ];
 
 export default function MonetizePage() {
   const { user, updateProfile } = useAuth();
   const [applying, setApplying] = useState(false);
   const [applied, setApplied] = useState(false);
+  const [showAddPayment, setShowAddPayment] = useState(false);
 
   const handleApply = async () => {
     setApplying(true);
@@ -57,6 +144,16 @@ export default function MonetizePage() {
     setApplying(false);
     setApplied(true);
     if (user) updateProfile({ isMonetized: true });
+  };
+
+  const handleAddPayment = (method: Omit<PaymentMethod, "id" | "isDefault">) => {
+    if (!user) return;
+    const newMethod: PaymentMethod = {
+      ...method,
+      id: `pm_${Date.now()}`,
+      isDefault: user.paymentMethods.length === 0,
+    };
+    updateProfile({ paymentMethods: [...user.paymentMethods, newMethod] });
   };
 
   return (
@@ -162,27 +259,62 @@ export default function MonetizePage() {
           {/* Payout Section */}
           <div className="mt-8 bg-neutral-900 border border-neutral-800 rounded-2xl p-5">
             <h2 className="font-bold mb-4 flex items-center gap-2">
-              <span>💳</span> Payout Settings
+              <span>💳</span> Payout Methods
             </h2>
-            <div className="flex flex-col gap-3">
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-neutral-300">Bank Account</span>
-                <button className="text-blue-400 text-sm font-semibold hover:text-blue-300">Link account</button>
+            <div className="flex flex-col gap-3 mb-4">
+              {user?.paymentMethods && user.paymentMethods.length > 0 ? (
+                user.paymentMethods.map((method) => (
+                  <div key={method.id} className="flex items-center justify-between bg-neutral-800 rounded-xl p-4">
+                    <div className="flex items-center gap-3">
+                      <div className="text-2xl">
+                        {method.type === "binance" ? "🔵" : method.type === "visa" ? "💳" : method.type === "mastercard" ? "💳" : "💳"}
+                      </div>
+                      <div>
+                        <p className="text-sm font-semibold text-white">{method.label}</p>
+                        {method.last4 && <p className="text-xs text-neutral-400">Ending in {method.last4}</p>}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {method.isDefault && (
+                        <span className="text-xs bg-green-500/20 text-green-400 px-2 py-1 rounded-full">Default</span>
+                      )}
+                      <button className="text-blue-400 text-sm font-semibold hover:text-blue-300">Edit</button>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <p className="text-sm text-neutral-400">No payout methods added yet.</p>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                onClick={() => setShowAddPayment(true)}
+                className="flex items-center gap-2 px-4 py-2 bg-neutral-800 hover:bg-neutral-700 text-white text-sm font-semibold rounded-xl transition-colors"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-4 h-4">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                </svg>
+                Add Payout Method
+              </button>
+            </div>
+            <div className="mt-4 pt-4 border-t border-neutral-800">
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-neutral-300">Payout schedule</span>
+                <span className="text-neutral-400">Monthly (last business day)</span>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-neutral-300">UPI ID</span>
-                <button className="text-blue-400 text-sm font-semibold hover:text-blue-300">Add UPI</button>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-neutral-300">Payout schedule</span>
-                <span className="text-sm text-neutral-400">Monthly (last business day)</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-neutral-300">Tax info</span>
-                <button className="text-blue-400 text-sm font-semibold hover:text-blue-300">Submit PAN</button>
+              <div className="flex items-center justify-between text-sm mt-2">
+                <span className="text-neutral-300">Minimum payout</span>
+                <span className="text-neutral-400">$10.00</span>
               </div>
             </div>
           </div>
+
+          {showAddPayment && (
+            <PaymentMethodModal
+              onClose={() => setShowAddPayment(false)}
+              onSave={handleAddPayment}
+            />
+          )}
         </div>
       </main>
     </div>

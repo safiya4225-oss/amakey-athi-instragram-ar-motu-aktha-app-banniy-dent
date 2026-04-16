@@ -15,6 +15,15 @@ export interface User {
   posts: number;
   verified: boolean;
   isMonetized: boolean;
+  paymentMethods: PaymentMethod[];
+}
+
+export interface PaymentMethod {
+  id: string;
+  type: "binance" | "visa" | "mastercard" | "debit_card";
+  label: string;
+  last4?: string;
+  isDefault: boolean;
 }
 
 interface AuthContextType {
@@ -43,6 +52,7 @@ const MOCK_USER: User = {
   posts: 9,
   verified: false,
   isMonetized: false,
+  paymentMethods: [],
 };
 
 export function AuthProvider({ children }: { children: ReactNode }) {

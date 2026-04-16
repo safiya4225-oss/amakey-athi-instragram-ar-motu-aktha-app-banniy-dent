@@ -144,6 +144,7 @@ export default function ProfilePage() {
   const [showEdit, setShowEdit] = useState(false);
 
   const displayUser = user ?? {
+    id: "guest_user",
     username: "yourhandle",
     displayName: "Your Name",
     bio: "Living the best life 🌟\nPhotography | Travel | Food\n📍 Mumbai, India",
@@ -154,6 +155,7 @@ export default function ProfilePage() {
     coverPhoto: null,
     verified: false,
     isMonetized: false,
+    paymentMethods: [],
   };
 
   return (
@@ -249,6 +251,9 @@ export default function ProfilePage() {
                 )}
               </div>
               <p className="text-neutral-400 text-sm">@{displayUser.username}</p>
+              {user && (
+                <p className="text-xs text-neutral-600 mt-1">User ID: {displayUser.id}</p>
+              )}
             </div>
 
             {/* Stats */}
