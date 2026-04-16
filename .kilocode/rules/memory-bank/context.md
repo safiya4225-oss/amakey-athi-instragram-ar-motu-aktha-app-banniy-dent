@@ -151,5 +151,5 @@ export async function GET() {
 | 2026-04-16 | Implemented real-time follower/following count updates on follow/unfollow |
 | 2026-04-16 | Fixed video display on desktop - now shows actual video elements |
 | 2026-04-16 | Completed monetization application text and process |
-| 2026-04-16 | Implemented automatic view counting with Intersection Observer |
+| 2026-04-16 | Removed artificial view counting - now displays original view counts only |
 | 2026-04-16 | All features complete and tested (typecheck + lint pass) |

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useCallback, useEffect } from "react";
+import { useState, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Sidebar from "@/components/layout/Sidebar";
 import { useAuth } from "@/context/AuthContext";
@@ -118,21 +118,7 @@ function ReelCard({ reel, isActive }: { reel: Reel; isActive: boolean }) {
   const reelUserId = reel.id.toString();
   const following = isFollowing(reelUserId);
 
-  // Track views when reel becomes active
-  useEffect(() => {
-    if (isActive && !reel.isAd) {
-      const viewedReels = JSON.parse(localStorage.getItem("viewed_reels") || "[]");
-      if (!viewedReels.includes(reel.id)) {
-        // Mark as viewed and increment view count
-        viewedReels.push(reel.id);
-        localStorage.setItem("viewed_reels", JSON.stringify(viewedReels));
 
-        const currentViews = localStorage.getItem(`reel_views_${reel.id}`) || reel.views;
-        const newViews = parseInt(currentViews.toString()) + 1;
-        localStorage.setItem(`reel_views_${reel.id}`, newViews.toString());
-      }
-    }
-  }, [isActive, reel.id, reel.isAd, reel.views]);
 
   const handleLike = () => {
     const newLiked = !liked;
@@ -184,20 +170,7 @@ function ReelCard({ reel, isActive }: { reel: Reel; isActive: boolean }) {
           autoPlay={isActive && playing}
           loop
           playsInline
-          onLoadedData={() => {
-            // Count view when video loads (simulating view tracking)
-            if (isActive) {
-              const viewedReels = JSON.parse(localStorage.getItem("viewed_reels") || "[]");
-              if (!viewedReels.includes(reel.id)) {
-                viewedReels.push(reel.id);
-                localStorage.setItem("viewed_reels", JSON.stringify(viewedReels));
-                // Update view count
-                const currentViews = localStorage.getItem(`reel_views_${reel.id}`) || reel.views;
-                const newViews = parseInt(currentViews.toString()) + 1;
-                localStorage.setItem(`reel_views_${reel.id}`, newViews.toString());
-              }
-            }
-          }}
+
         />
       ) : (
         /* Ad or fallback gradient */

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useRef } from "react";
 
 interface Post {
   id: number;
@@ -104,39 +104,7 @@ export default function PostCard({ post }: { post: Post }) {
     return storedLikes ? parseInt(storedLikes) : post.likes;
   });
 
-  // Track views when post comes into view
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            // Post is visible, count as a view
-            const viewedPosts = JSON.parse(localStorage.getItem("viewed_posts") || "[]");
-            if (!viewedPosts.includes(post.id)) {
-              viewedPosts.push(post.id);
-              localStorage.setItem("viewed_posts", JSON.stringify(viewedPosts));
 
-              // Increment view count (for monetization tracking)
-              const currentViews = localStorage.getItem(`post_views_${post.id}`) || "0";
-              const newViews = parseInt(currentViews) + 1;
-              localStorage.setItem(`post_views_${post.id}`, newViews.toString());
-            }
-          }
-        });
-      },
-      { threshold: 0.5 } // 50% of the post must be visible
-    );
-
-    if (postRef.current) {
-      observer.observe(postRef.current);
-    }
-
-    return () => {
-      if (postRef.current) {
-        observer.unobserve(postRef.current);
-      }
-    };
-  }, [post.id]);
 
   const handleLike = () => {
     const newLiked = !liked;
