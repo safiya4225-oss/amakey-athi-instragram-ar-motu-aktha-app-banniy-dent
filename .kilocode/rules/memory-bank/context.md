@@ -149,4 +149,7 @@ export async function GET() {
 | 2026-04-16 | Made follow buttons more prominent in video feeds |
 | 2026-04-16 | Added clickable follower/following counts that open user list modals |
 | 2026-04-16 | Implemented real-time follower/following count updates on follow/unfollow |
+| 2026-04-16 | Fixed video display on desktop - now shows actual video elements |
+| 2026-04-16 | Completed monetization application text and process |
+| 2026-04-16 | Implemented automatic view counting with Intersection Observer |
 | 2026-04-16 | All features complete and tested (typecheck + lint pass) |

@@ -1,9 +1,17 @@
 "use client";
 
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Sidebar from "@/components/layout/Sidebar";
 import { useAuth } from "@/context/AuthContext";
+
+// Demo video URLs (in a real app, these would be actual video files)
+const demoVideos = [
+  "https://sample-videos.com/zip/10/mp4/SampleVideo_1280x720_1mb.mp4",
+  "https://sample-videos.com/zip/10/mp4/SampleVideo_1280x720_2mb.mp4",
+  "https://sample-videos.com/zip/10/mp4/SampleVideo_1280x720_5mb.mp4",
+  "https://sample-videos.com/zip/10/mp4/SampleVideo_1280x720_10mb.mp4",
+];
 
 const reels = [
   {
@@ -15,7 +23,7 @@ const reels = [
     comments: 892,
     shares: 1230,
     views: 452000,
-    gradient: "from-orange-400 via-rose-500 to-purple-600",
+    videoUrl: demoVideos[0],
     isAd: false,
   },
   {
@@ -40,7 +48,7 @@ const reels = [
     comments: 504,
     shares: 780,
     views: 289000,
-    gradient: "from-cyan-400 via-blue-500 to-indigo-600",
+    videoUrl: demoVideos[1],
     isAd: false,
   },
   {
@@ -52,7 +60,7 @@ const reels = [
     comments: 2104,
     shares: 4500,
     views: 893000,
-    gradient: "from-amber-400 via-orange-500 to-red-600",
+    videoUrl: demoVideos[2],
     isAd: false,
   },
   {
@@ -77,7 +85,7 @@ const reels = [
     comments: 3210,
     shares: 8900,
     views: 1340000,
-    gradient: "from-green-400 via-teal-500 to-cyan-400",
+    videoUrl: demoVideos[3],
     isAd: false,
   },
 ];
@@ -109,6 +117,22 @@ function ReelCard({ reel, isActive }: { reel: Reel; isActive: boolean }) {
 
   const reelUserId = reel.id.toString();
   const following = isFollowing(reelUserId);
+
+  // Track views when reel becomes active
+  useEffect(() => {
+    if (isActive && !reel.isAd) {
+      const viewedReels = JSON.parse(localStorage.getItem("viewed_reels") || "[]");
+      if (!viewedReels.includes(reel.id)) {
+        // Mark as viewed and increment view count
+        viewedReels.push(reel.id);
+        localStorage.setItem("viewed_reels", JSON.stringify(viewedReels));
+
+        const currentViews = localStorage.getItem(`reel_views_${reel.id}`) || reel.views;
+        const newViews = parseInt(currentViews.toString()) + 1;
+        localStorage.setItem(`reel_views_${reel.id}`, newViews.toString());
+      }
+    }
+  }, [isActive, reel.id, reel.isAd, reel.views]);
 
   const handleLike = () => {
     const newLiked = !liked;
@@ -151,8 +175,34 @@ function ReelCard({ reel, isActive }: { reel: Reel; isActive: boolean }) {
 
   return (
     <div className={`relative w-full h-full flex-shrink-0 transition-opacity duration-300 ${isActive ? "opacity-100" : "opacity-40"}`}>
-      {/* Video placeholder */}
-      <div className={`w-full h-full bg-gradient-to-b ${reel.gradient} absolute inset-0`} />
+      {/* Video element */}
+      {!reel.isAd && reel.videoUrl ? (
+        <video
+          className="w-full h-full object-cover"
+          src={reel.videoUrl}
+          muted={muted}
+          autoPlay={isActive && playing}
+          loop
+          playsInline
+          onLoadedData={() => {
+            // Count view when video loads (simulating view tracking)
+            if (isActive) {
+              const viewedReels = JSON.parse(localStorage.getItem("viewed_reels") || "[]");
+              if (!viewedReels.includes(reel.id)) {
+                viewedReels.push(reel.id);
+                localStorage.setItem("viewed_reels", JSON.stringify(viewedReels));
+                // Update view count
+                const currentViews = localStorage.getItem(`reel_views_${reel.id}`) || reel.views;
+                const newViews = parseInt(currentViews.toString()) + 1;
+                localStorage.setItem(`reel_views_${reel.id}`, newViews.toString());
+              }
+            }
+          }}
+        />
+      ) : (
+        /* Ad or fallback gradient */
+        <div className={`w-full h-full bg-gradient-to-b ${reel.gradient || "from-gray-400 to-gray-600"} absolute inset-0`} />
+      )}
 
       {/* Overlay gradient */}
       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20" />

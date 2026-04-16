@@ -139,11 +139,18 @@ export default function MonetizePage() {
   const [showAddPayment, setShowAddPayment] = useState(false);
 
   const handleApply = async () => {
+    if (!user) return;
+
     setApplying(true);
-    await new Promise((r) => setTimeout(r, 1500));
+    await new Promise((r) => setTimeout(r, 2000)); // Simulate processing time
     setApplying(false);
     setApplied(true);
-    if (user) updateProfile({ isMonetized: true });
+
+    // Update user profile to enable monetization
+    updateProfile({ isMonetized: true });
+
+    // Show success message or redirect could go here
+    console.log("Monetization application successful!");
   };
 
   const handleAddPayment = (method: Omit<PaymentMethod, "id" | "isDefault">) => {
@@ -176,7 +183,7 @@ export default function MonetizePage() {
                 <div className="flex-1">
                   <h2 className="font-bold text-lg mb-1">Apply for Monetization</h2>
                   <p className="text-neutral-300 text-sm mb-4">
-                    You need at least <strong>1,000 followers</strong> and <strong>10,000 post views</strong> in the last 60 days to apply.
+                    Earn money from your content! You need at least <strong>1,000 followers</strong> and <strong>10,000 post views</strong> in the last 60 days to apply for monetization.
                   </p>
                   <div className="flex flex-col gap-2 mb-4">
                     <div className="flex items-center justify-between">

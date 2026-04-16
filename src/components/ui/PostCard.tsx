@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 
 interface Post {
   id: number;
@@ -91,6 +91,7 @@ function BookmarkIcon({ saved }: { saved: boolean }) {
 }
 
 export default function PostCard({ post }: { post: Post }) {
+  const postRef = useRef<HTMLDivElement>(null);
   const [liked, setLiked] = useState(() => {
     // Check if this post was liked (stored in localStorage)
     const likedPosts = JSON.parse(localStorage.getItem("liked_posts") || "[]");
@@ -102,6 +103,40 @@ export default function PostCard({ post }: { post: Post }) {
     const storedLikes = localStorage.getItem(`post_likes_${post.id}`);
     return storedLikes ? parseInt(storedLikes) : post.likes;
   });
+
+  // Track views when post comes into view
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            // Post is visible, count as a view
+            const viewedPosts = JSON.parse(localStorage.getItem("viewed_posts") || "[]");
+            if (!viewedPosts.includes(post.id)) {
+              viewedPosts.push(post.id);
+              localStorage.setItem("viewed_posts", JSON.stringify(viewedPosts));
+
+              // Increment view count (for monetization tracking)
+              const currentViews = localStorage.getItem(`post_views_${post.id}`) || "0";
+              const newViews = parseInt(currentViews) + 1;
+              localStorage.setItem(`post_views_${post.id}`, newViews.toString());
+            }
+          }
+        });
+      },
+      { threshold: 0.5 } // 50% of the post must be visible
+    );
+
+    if (postRef.current) {
+      observer.observe(postRef.current);
+    }
+
+    return () => {
+      if (postRef.current) {
+        observer.unobserve(postRef.current);
+      }
+    };
+  }, [post.id]);
 
   const handleLike = () => {
     const newLiked = !liked;
@@ -123,7 +158,7 @@ export default function PostCard({ post }: { post: Post }) {
   };
 
   return (
-    <article className="border-b border-neutral-800 pb-4">
+    <article ref={postRef} className="border-b border-neutral-800 pb-4">
       {/* Header */}
       <div className="flex items-center justify-between px-1 py-3">
         <div className="flex items-center gap-3">
