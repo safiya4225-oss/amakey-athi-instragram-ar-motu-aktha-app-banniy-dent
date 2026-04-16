@@ -3,6 +3,7 @@
 import { useState, useRef } from "react";
 import Sidebar from "@/components/layout/Sidebar";
 import { useAuth } from "@/context/AuthContext";
+import { useRouter } from "next/navigation";
 
 const tabs = ["Posts", "Reels", "Tagged"];
 const videoTabs = ["Most Popular", "Latest"];
@@ -148,10 +149,10 @@ function EditProfileModal({ onClose }: { onClose: () => void }) {
 }
 
 export default function ProfilePage() {
-  const { user, logout } = useAuth();
+  const { user, logout, MOCK_USERS, followUser, unfollowUser, isFollowing } = useAuth();
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState("Posts");
   const [videoTab, setVideoTab] = useState<"popular" | "latest">("popular");
-  const [following, setFollowing] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
 
   const displayUser = user ?? {
@@ -168,6 +169,22 @@ export default function ProfilePage() {
     isMonetized: false,
     paymentMethods: [],
   };
+
+  const isOwnProfile = !!user;
+
+  // Get suggested users to follow (mock users that the current user isn't following)
+  const suggestedUsers = MOCK_USERS.filter((u) => u.id !== user?.id && !isFollowing(u.id)).slice(0, 3);
+
+  // Helper to check if following displayUser when viewing own profile (for suggested section)
+  const isFollowingDisplayUser = isFollowing(displayUser.id);
+
+  const isOwnProfile = !!user;
+
+  // Get suggested users to follow (mock users that the current user isn't following)
+  const suggestedUsers = MOCK_USERS.filter((u) => u.id !== user?.id && !isFollowing(u.id)).slice(0, 3);
+
+  // Helper to check if following displayUser when viewing own profile (for suggested section)
+  const isFollowingDisplayUser = isFollowing(displayUser.id);
 
   // Filter posts based on active tab
   const getFilteredPosts = () => {
