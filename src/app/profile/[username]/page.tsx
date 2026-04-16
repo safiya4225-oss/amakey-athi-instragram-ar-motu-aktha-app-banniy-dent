@@ -1,18 +1,35 @@
 "use client";
 
-import { useState } from "react";
-import { useParams } from "next/navigation";
+import { useState, useEffect } from "react";
+import { useParams, useRouter } from "next/navigation";
 import Sidebar from "@/components/layout/Sidebar";
 import { useAuth } from "@/context/AuthContext";
 import CallModal from "@/components/ui/CallModal";
 
 export default function UserProfilePage() {
   const { username } = useParams();
+  const router = useRouter();
   const { user, MOCK_USERS, isFollowing, followUser, unfollowUser, sendMessage } = useAuth();
   const [showCallModal, setShowCallModal] = useState(false);
   const [callTarget, setCallTarget] = useState<"audio" | "video">("audio");
   const [showMessageInput, setShowMessageInput] = useState(false);
   const [messageText, setMessageText] = useState("");
+
+  // Redirect to login if not authenticated
+  useEffect(() => {
+    if (!user) {
+      router.push("/login");
+    }
+  }, [user, router]);
+
+  // Show loading or redirect if not authenticated
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-black flex items-center justify-center">
+        <div className="text-white">Redirecting to login...</div>
+      </div>
+    );
+  }
 
   // Find the profile user from MOCK_USERS
   const profileUser = MOCK_USERS.find((u) => u.username === username) || MOCK_USERS[0];

@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, useRef, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import Sidebar from "@/components/layout/Sidebar";
+import { useAuth } from "@/context/AuthContext";
 
 const reels = [
   {
@@ -89,6 +91,9 @@ function formatCount(n: number) {
 type Reel = typeof reels[number];
 
 function ReelCard({ reel, isActive }: { reel: Reel; isActive: boolean }) {
+  const router = useRouter();
+  const { user, followUser, unfollowUser, isFollowing } = useAuth();
+
   const [liked, setLiked] = useState(() => {
     // Check if this reel was liked (stored in localStorage)
     const likedReels = JSON.parse(localStorage.getItem("liked_reels") || "[]");
@@ -101,7 +106,9 @@ function ReelCard({ reel, isActive }: { reel: Reel; isActive: boolean }) {
   });
   const [muted, setMuted] = useState(true);
   const [playing, setPlaying] = useState(true);
-  const [following, setFollowing] = useState(false);
+
+  const reelUserId = reel.id.toString();
+  const following = isFollowing(reelUserId);
 
   const handleLike = () => {
     const newLiked = !liked;
@@ -120,6 +127,26 @@ function ReelCard({ reel, isActive }: { reel: Reel; isActive: boolean }) {
     }
     localStorage.setItem("liked_reels", JSON.stringify(likedReels));
     localStorage.setItem(`reel_likes_${reel.id}`, newLikeCount.toString());
+  };
+
+  const handleProfileClick = () => {
+    if (!user) {
+      router.push("/login");
+      return;
+    }
+    router.push(`/profile/${reel.username}`);
+  };
+
+  const handleFollowToggle = () => {
+    if (!user) {
+      router.push("/login");
+      return;
+    }
+    if (following) {
+      unfollowUser(reelUserId);
+    } else {
+      followUser(reelUserId);
+    }
   };
 
   return (
@@ -152,12 +179,12 @@ function ReelCard({ reel, isActive }: { reel: Reel; isActive: boolean }) {
       <div className="absolute right-4 bottom-24 flex flex-col items-center gap-6">
         {/* Avatar */}
         {!reel.isAd && (
-          <div className="relative">
+          <button onClick={handleProfileClick} className="relative hover:opacity-80 transition-opacity">
             <div className={`w-11 h-11 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center font-bold text-base`}>
               {reel.avatar}
             </div>
             <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-5 h-5 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-xs font-bold">+</div>
-          </div>
+          </button>
         )}
 
         {/* Like */}
@@ -213,13 +240,13 @@ function ReelCard({ reel, isActive }: { reel: Reel; isActive: boolean }) {
         {/* Follow (for non-ad reels) */}
         {!reel.isAd && (
           <button
-            onClick={() => setFollowing(!following)}
-            className={`flex flex-col items-center gap-1 ${following ? "text-green-400" : "text-white"}`}
+            onClick={handleFollowToggle}
+            className={`flex flex-col items-center gap-1 p-2 rounded-lg transition-all hover:bg-white/10 ${following ? "text-green-400 bg-green-400/10" : "text-white bg-white/5 hover:bg-white/20"}`}
           >
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill={following ? "currentColor" : "none"} stroke="currentColor" strokeWidth={2} className="w-6 h-6">
               <path strokeLinecap="round" strokeLinejoin="round" d="M19 11H5m14 0a2.5 2.5 0 01-2.5 2.5H7.5A2.5 2.5 0 015 11m14 0v9a2 2 0 01-2 2H5a2 2 0 01-2-2v-9" />
             </svg>
-            <span className="text-xs font-semibold">{following ? "Following" : "Follow"}</span>
+            <span className="text-xs font-bold">{following ? "Following" : "Follow"}</span>
           </button>
         )}
 
@@ -234,7 +261,14 @@ function ReelCard({ reel, isActive }: { reel: Reel; isActive: boolean }) {
       {/* Bottom Info */}
       <div className="absolute bottom-8 left-4 right-16">
         <div className="flex items-center gap-2 mb-2">
-          <span className="font-semibold text-sm">{reel.username}</span>
+          <button onClick={handleProfileClick} className="font-semibold text-sm hover:underline flex items-center gap-2">
+            <span>{reel.username}</span>
+            {!reel.isAd && (
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-3 h-3 text-white/70">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
+            )}
+          </button>
           {reel.isAd && <span className="text-xs bg-white/20 px-2 py-0.5 rounded-full">Ad</span>}
           {!reel.isAd && reel.views !== undefined && (
             <span className="text-xs bg-purple-500/20 text-purple-300 px-2 py-0.5 rounded-full border border-purple-500/30">

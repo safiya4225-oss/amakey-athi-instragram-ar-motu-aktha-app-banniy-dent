@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import Sidebar from "@/components/layout/Sidebar";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
@@ -155,25 +155,28 @@ export default function ProfilePage() {
   const [videoTab, setVideoTab] = useState<"popular" | "latest">("popular");
   const [showEdit, setShowEdit] = useState(false);
 
-  const displayUser = user ?? {
-    id: "guest_user",
-    username: "yourhandle",
-    displayName: "Your Name",
-    bio: "Living the best life 🌟\nPhotography | Travel | Food\n📍 Mumbai, India",
-    followers: 0,
-    following: 0,
-    posts: 9,
-    avatar: null,
-    coverPhoto: null,
-    verified: false,
-    isMonetized: false,
-    paymentMethods: [],
-  };
+  // Redirect to login if not authenticated
+  useEffect(() => {
+    if (!user) {
+      router.push("/login");
+    }
+  }, [user, router]);
 
-  const isOwnProfile = !!user;
+  // Show loading if not authenticated
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-black flex items-center justify-center">
+        <div className="text-white">Redirecting to login...</div>
+      </div>
+    );
+  }
+
+  const displayUser = user;
+
+  const isOwnProfile = true;
 
   // Get suggested users to follow (mock users that the current user isn't following)
-  const suggestedUsers = MOCK_USERS.filter((u) => u.id !== user?.id && !isFollowing(u.id)).slice(0, 3);
+  const suggestedUsers = MOCK_USERS.filter((u) => u.id !== user.id && !isFollowing(u.id.toString())).slice(0, 3);
 
   // Filter posts based on active tab
   const getFilteredPosts = () => {
