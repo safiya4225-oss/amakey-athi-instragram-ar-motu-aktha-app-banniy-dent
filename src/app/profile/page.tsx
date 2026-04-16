@@ -5,17 +5,27 @@ import Sidebar from "@/components/layout/Sidebar";
 import { useAuth } from "@/context/AuthContext";
 
 const tabs = ["Posts", "Reels", "Tagged"];
+const videoTabs = ["Most Popular", "Latest"];
 
-const profilePosts = [
-  { id: 1, gradient: "from-rose-400 via-fuchsia-500 to-indigo-500", isVideo: false },
-  { id: 2, gradient: "from-cyan-400 via-blue-500 to-purple-600", isVideo: true },
-  { id: 3, gradient: "from-amber-400 via-orange-500 to-red-500", isVideo: false },
-  { id: 4, gradient: "from-green-400 via-teal-500 to-cyan-600", isVideo: false },
-  { id: 5, gradient: "from-violet-400 via-purple-500 to-pink-500", isVideo: true },
-  { id: 6, gradient: "from-yellow-400 via-orange-400 to-red-400", isVideo: false },
-  { id: 7, gradient: "from-indigo-400 via-blue-500 to-cyan-400", isVideo: false },
-  { id: 8, gradient: "from-pink-400 via-rose-500 to-red-500", isVideo: true },
-  { id: 9, gradient: "from-teal-400 via-green-500 to-emerald-400", isVideo: false },
+interface ProfilePost {
+  id: number;
+  gradient: string;
+  isVideo: boolean;
+  views?: number;
+  likes?: number;
+  timestamp?: number;
+}
+
+const profilePosts: ProfilePost[] = [
+  { id: 1, gradient: "from-rose-400 via-fuchsia-500 to-indigo-500", isVideo: false, views: 0, likes: 1243, timestamp: 1700000000000 },
+  { id: 2, gradient: "from-cyan-400 via-blue-500 to-purple-600", isVideo: true, views: 45200, likes: 892, timestamp: 1700001000000 },
+  { id: 3, gradient: "from-amber-400 via-orange-500 to-red-500", isVideo: false, views: 0, likes: 210, timestamp: 1700002000000 },
+  { id: 4, gradient: "from-green-400 via-teal-500 to-cyan-600", isVideo: false, views: 0, likes: 876, timestamp: 1700003000000 },
+  { id: 5, gradient: "from-violet-400 via-purple-500 to-pink-500", isVideo: true, views: 12800, likes: 456, timestamp: 1700004000000 },
+  { id: 6, gradient: "from-yellow-400 via-orange-400 to-red-400", isVideo: false, views: 0, likes: 432, timestamp: 1700005000000 },
+  { id: 7, gradient: "from-indigo-400 via-blue-500 to-cyan-400", isVideo: false, views: 0, likes: 678, timestamp: 1700006000000 },
+  { id: 8, gradient: "from-pink-400 via-rose-500 to-red-500", isVideo: true, views: 25600, likes: 1234, timestamp: 1700007000000 },
+  { id: 9, gradient: "from-teal-400 via-green-500 to-emerald-400", isVideo: false, views: 0, likes: 321, timestamp: 1700008000000 },
 ];
 
 function EditProfileModal({ onClose }: { onClose: () => void }) {
@@ -140,6 +150,7 @@ function EditProfileModal({ onClose }: { onClose: () => void }) {
 export default function ProfilePage() {
   const { user, logout } = useAuth();
   const [activeTab, setActiveTab] = useState("Posts");
+  const [videoTab, setVideoTab] = useState<"popular" | "latest">("popular");
   const [following, setFollowing] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
 
@@ -148,8 +159,8 @@ export default function ProfilePage() {
     username: "yourhandle",
     displayName: "Your Name",
     bio: "Living the best life 🌟\nPhotography | Travel | Food\n📍 Mumbai, India",
-    followers: 1234,
-    following: 567,
+    followers: 0,
+    following: 0,
     posts: 9,
     avatar: null,
     coverPhoto: null,
@@ -157,6 +168,30 @@ export default function ProfilePage() {
     isMonetized: false,
     paymentMethods: [],
   };
+
+  // Filter posts based on active tab
+  const getFilteredPosts = () => {
+    let filtered = profilePosts;
+
+    if (activeTab === "Posts") {
+      filtered = profilePosts.filter(p => !p.isVideo);
+    } else if (activeTab === "Reels") {
+      filtered = profilePosts.filter(p => p.isVideo);
+      // Sort by video tab
+      if (videoTab === "popular") {
+        filtered = [...filtered].sort((a, b) => (b.views || 0) - (a.views || 0));
+      } else {
+        filtered = [...filtered].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+      }
+    } else if (activeTab === "Tagged") {
+      // Mock tagged posts - just show a couple
+      filtered = profilePosts.filter(p => p.id === 1 || p.id === 4);
+    }
+
+    return filtered;
+  };
+
+  const filteredPosts = getFilteredPosts();
 
   return (
     <div className="min-h-screen bg-black">
@@ -215,25 +250,28 @@ export default function ProfilePage() {
 
               {/* Buttons */}
               <div className="flex gap-2 mb-2">
-                {user ? (
-                  <>
-                    <button onClick={() => setShowEdit(true)} className="px-4 py-1.5 text-sm font-semibold rounded-xl bg-neutral-800 text-white hover:bg-neutral-700 transition-colors">
-                      Edit profile
-                    </button>
-                    <button onClick={logout} className="px-3 py-1.5 text-sm font-semibold rounded-xl bg-neutral-800 text-white hover:bg-neutral-700 transition-colors">
-                      Log out
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <button onClick={() => setFollowing((f) => !f)} className={`px-4 py-1.5 text-sm font-semibold rounded-xl transition-colors ${following ? "bg-neutral-800 text-white hover:bg-neutral-700" : "bg-gradient-to-r from-purple-600 to-pink-600 text-white hover:opacity-90"}`}>
-                      {following ? "Following" : "Follow"}
-                    </button>
-                    <button className="px-4 py-1.5 text-sm font-semibold rounded-xl bg-neutral-800 text-white hover:bg-neutral-700 transition-colors">
-                      Message
-                    </button>
-                  </>
-                )}
+               {user ? (
+                <>
+                  <button onClick={() => setShowEdit(true)} className="px-4 py-1.5 text-sm font-semibold rounded-xl bg-neutral-800 text-white hover:bg-neutral-700 transition-colors">
+                    Edit profile
+                  </button>
+                  <button onClick={logout} className="px-3 py-1.5 text-sm font-semibold rounded-xl bg-neutral-800 text-white hover:bg-neutral-700 transition-colors">
+                    Log out
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button onClick={() => setFollowing((f) => !f)} className={`px-4 py-1.5 text-sm font-semibold rounded-xl transition-colors flex items-center gap-2 ${following ? "bg-neutral-800 text-white hover:bg-neutral-700" : "bg-gradient-to-r from-purple-600 to-pink-600 text-white hover:opacity-90"}`}>
+                    {following ? "Following" : "Follow"}
+                    {!following && (
+                      <span className="text-xs bg-white/20 px-1.5 py-0.5 rounded border border-white/30" title="Verified ID">ID</span>
+                    )}
+                  </button>
+                  <button className="px-4 py-1.5 text-sm font-semibold rounded-xl bg-neutral-800 text-white hover:bg-neutral-700 transition-colors">
+                    Message
+                  </button>
+                </>
+              )}
               </div>
             </div>
 
@@ -289,7 +327,7 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          {/* Tabs */}
+          {/* Main Tabs */}
           <div className="flex border-b border-neutral-800">
             {tabs.map((tab) => (
               <button key={tab} onClick={() => setActiveTab(tab)} className={`flex-1 py-3 text-xs font-semibold tracking-widest uppercase flex items-center justify-center transition-colors ${activeTab === tab ? "border-t-2 border-white text-white" : "text-neutral-500 hover:text-neutral-300"}`}>
@@ -298,9 +336,24 @@ export default function ProfilePage() {
             ))}
           </div>
 
+          {/* Video Sub-tabs (only show when Reels tab is active) */}
+          {activeTab === "Reels" && (
+            <div className="flex border-b border-neutral-800">
+              {videoTabs.map((tab) => (
+                <button
+                  key={tab}
+                  onClick={() => setVideoTab(tab === "Most Popular" ? "popular" : "latest")}
+                  className={`flex-1 py-2 text-xs font-medium tracking-wide flex items-center justify-center transition-colors ${videoTab === (tab === "Most Popular" ? "popular" : "latest") ? "border-b-2 border-white text-white" : "text-neutral-500 hover:text-neutral-300"}`}
+                >
+                  {tab}
+                </button>
+              ))}
+            </div>
+          )}
+
           {/* Grid */}
           <div className="grid grid-cols-3 gap-0.5">
-            {profilePosts.map((post) => (
+            {filteredPosts.map((post) => (
               <div key={post.id} className="relative group cursor-pointer overflow-hidden" style={{ aspectRatio: "1/1" }}>
                 <div className={`w-full h-full bg-gradient-to-br ${post.gradient} min-h-[100px]`} />
                 {post.isVideo && (
@@ -315,8 +368,16 @@ export default function ProfilePage() {
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
                       <path d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0112 5.052 5.5 5.5 0 0116.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z" />
                     </svg>
-                    1.2K
+                    {post.views ? (post.views >= 1000 ? (post.views / 1000).toFixed(1) + "K" : post.views) : "0"}
                   </span>
+                  {post.isVideo && post.views !== undefined && post.views > 0 && (
+                    <span className="text-white font-semibold text-sm flex items-center gap-1">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4">
+                        <path d="M12 3v1.5m-4.5 0H6m12 9a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
+                      </svg>
+                      {post.views >= 1000 ? (post.views / 1000).toFixed(1) + "K" : post.views}
+                    </span>
+                  )}
                 </div>
               </div>
             ))}

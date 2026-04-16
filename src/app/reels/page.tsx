@@ -12,6 +12,7 @@ const reels = [
     likes: 45200,
     comments: 892,
     shares: 1230,
+    views: 452000,
     gradient: "from-orange-400 via-rose-500 to-purple-600",
     isAd: false,
   },
@@ -23,6 +24,7 @@ const reels = [
     likes: 0,
     comments: 0,
     shares: 0,
+    views: 0,
     gradient: "from-blue-600 via-cyan-500 to-teal-400",
     isAd: true,
     adCta: "Download Now",
@@ -35,6 +37,7 @@ const reels = [
     likes: 28900,
     comments: 504,
     shares: 780,
+    views: 289000,
     gradient: "from-cyan-400 via-blue-500 to-indigo-600",
     isAd: false,
   },
@@ -46,6 +49,7 @@ const reels = [
     likes: 89300,
     comments: 2104,
     shares: 4500,
+    views: 893000,
     gradient: "from-amber-400 via-orange-500 to-red-600",
     isAd: false,
   },
@@ -57,6 +61,7 @@ const reels = [
     likes: 0,
     comments: 0,
     shares: 0,
+    views: 0,
     gradient: "from-amber-800 via-amber-600 to-yellow-500",
     isAd: true,
     adCta: "Shop Now",
@@ -69,6 +74,7 @@ const reels = [
     likes: 134000,
     comments: 3210,
     shares: 8900,
+    views: 1340000,
     gradient: "from-green-400 via-teal-500 to-cyan-400",
     isAd: false,
   },
@@ -87,6 +93,7 @@ function ReelCard({ reel, isActive }: { reel: Reel; isActive: boolean }) {
   const [likeCount, setLikeCount] = useState(reel.likes);
   const [muted, setMuted] = useState(true);
   const [playing, setPlaying] = useState(true);
+  const [following, setFollowing] = useState(false);
 
   const handleLike = () => {
     setLiked((p) => { setLikeCount((c) => p ? c - 1 : c + 1); return !p; });
@@ -121,12 +128,14 @@ function ReelCard({ reel, isActive }: { reel: Reel; isActive: boolean }) {
       {/* Right Actions */}
       <div className="absolute right-4 bottom-24 flex flex-col items-center gap-6">
         {/* Avatar */}
-        <div className="relative">
-          <div className={`w-11 h-11 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center font-bold text-base`}>
-            {reel.avatar}
+        {!reel.isAd && (
+          <div className="relative">
+            <div className={`w-11 h-11 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center font-bold text-base`}>
+              {reel.avatar}
+            </div>
+            <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-5 h-5 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-xs font-bold">+</div>
           </div>
-          <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-5 h-5 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-xs font-bold">+</div>
-        </div>
+        )}
 
         {/* Like */}
         <button onClick={handleLike} className="flex flex-col items-center gap-1">
@@ -156,6 +165,17 @@ function ReelCard({ reel, isActive }: { reel: Reel; isActive: boolean }) {
           </button>
         )}
 
+        {/* Views */}
+        {!reel.isAd && reel.views !== undefined && (
+          <button className="flex flex-col items-center gap-1">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth={2} className="w-6 h-6">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+              <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span className="text-white text-xs font-semibold">{formatCount(reel.views)}</span>
+          </button>
+        )}
+
         {/* Mute */}
         <button onClick={() => setMuted((m) => !m)} className="flex flex-col items-center gap-1">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white" className="w-6 h-6">
@@ -166,6 +186,19 @@ function ReelCard({ reel, isActive }: { reel: Reel; isActive: boolean }) {
             )}
           </svg>
         </button>
+
+        {/* Follow (for non-ad reels) */}
+        {!reel.isAd && (
+          <button
+            onClick={() => setFollowing(!following)}
+            className={`flex flex-col items-center gap-1 ${following ? "text-green-400" : "text-white"}`}
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill={following ? "currentColor" : "none"} stroke="currentColor" strokeWidth={2} className="w-6 h-6">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M19 11H5m14 0a2.5 2.5 0 01-2.5 2.5H7.5A2.5 2.5 0 015 11m14 0v9a2 2 0 01-2 2H5a2 2 0 01-2-2v-9" />
+            </svg>
+            <span className="text-xs font-semibold">{following ? "Following" : "Follow"}</span>
+          </button>
+        )}
 
         {/* More */}
         <button>
@@ -180,8 +213,10 @@ function ReelCard({ reel, isActive }: { reel: Reel; isActive: boolean }) {
         <div className="flex items-center gap-2 mb-2">
           <span className="font-semibold text-sm">{reel.username}</span>
           {reel.isAd && <span className="text-xs bg-white/20 px-2 py-0.5 rounded-full">Ad</span>}
-          {!reel.isAd && (
-            <button className="text-xs border border-white px-3 py-0.5 rounded-full hover:bg-white/10 transition-colors">Follow</button>
+          {!reel.isAd && reel.views !== undefined && (
+            <span className="text-xs bg-purple-500/20 text-purple-300 px-2 py-0.5 rounded-full border border-purple-500/30">
+              ID: {reel.id}
+            </span>
           )}
         </div>
         <p className="text-sm text-white/90 line-clamp-2">{reel.caption}</p>
@@ -192,6 +227,16 @@ function ReelCard({ reel, isActive }: { reel: Reel; isActive: boolean }) {
               <path fillRule="evenodd" d="M16.72 7.72a.75.75 0 011.06 0l3.75 3.75a.75.75 0 010 1.06l-3.75 3.75a.75.75 0 11-1.06-1.06l2.47-2.47H3a.75.75 0 010-1.5h16.19l-2.47-2.47a.75.75 0 010-1.06z" clipRule="evenodd" />
             </svg>
           </button>
+        )}
+
+        {/* View count at bottom */}
+        {!reel.isAd && reel.views !== undefined && (
+          <div className="flex items-center gap-2 mt-2">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white" className="w-4 h-4">
+              <path fillRule="evenodd" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+            </svg>
+            <p className="text-xs text-white/70">{formatCount(reel.views)} views</p>
+          </div>
         )}
 
         {/* Music ticker */}

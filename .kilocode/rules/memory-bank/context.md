@@ -6,7 +6,8 @@
 
 The template is a clean Next.js 16 starter with TypeScript and Tailwind CSS 4. It's ready for AI-assisted expansion to build any type of application.
 
-## Recently Completed
+## Recent
+Completed
 
 - [x] Base Next.js 16 setup with App Router
 - [x] TypeScript configuration with strict mode
@@ -14,20 +15,22 @@ The template is a clean Next.js 16 starter with TypeScript and Tailwind CSS 4. I
 - [x] ESLint configuration
 - [x] Memory bank documentation
 - [x] Recipe system for common features
- - [x] Instagram-like social media app (Instran)
-   - Home feed with stories, like/bookmark/share actions
-   - Explore page with image grid and hover overlays
-   - Profile page with stats, highlights, tabs, user ID display
-   - Responsive sidebar (desktop) + bottom nav (mobile)
-   - Cute camera logo with gradient (purple-pink-orange)
- - [x] Profile editing with save functionality (username, bio, avatar, cover)
- - [x] Google & Facebook OAuth signup with unique user IDs and DOB
- - [x] Date of birth saved during registration
- - [x] Video monetization: $0.25 per 1k views (USD)
- - [x] Payment methods: Binance, Visa, Mastercard, Debit card
- - [x] Payment method management modal (add/change anytime)
- - [x] Full mobile responsiveness verified
- - [x] All OAuth flows generate persistent unique user IDs
+- [x] Instagram-like social media app (Instran)
+  - Home feed with stories, like/bookmark/share actions
+  - Explore page with image grid and hover overlays
+  - Profile page with stats, highlights, tabs, user ID display, Most Popular/Latest video sorting
+  - Responsive sidebar (desktop) + bottom nav (mobile)
+  - Cute camera logo with gradient
+- [x] Profile editing with save (username, bio, avatar, cover, DOB)
+- [x] Google & Facebook OAuth signup with unique user IDs and DOB
+- [x] Video monetization: $0.25 per 1k views
+- [x] Payment methods: Binance, Visa, Mastercard, Debit card with management modal
+- [x] New users start with 0 followers/following (no mock data)
+- [x] Reels page: follow/unfollow creators, view counts displayed
+- [x] Profile Reels tab: "Most Popular" (by views) and "Latest" (by date) filtering
+- [x] ID badge verification on follow button
+- [x] Facebook friend import during signup (simulated 50 friends, 5 follows)
+- [x] Full mobile responsiveness verified
 
 ## Current Structure
 
@@ -50,18 +53,18 @@ The template is a clean Next.js 16 starter with TypeScript and Tailwind CSS 4. I
 
 ## Current Focus
 
-Instran - Instagram-like social media app with monetization:
-- Dark theme (Instagram-style)
-- Stories row with gradient rings
-- Post feed with like/bookmark interactions
-- Explore page with photo grid
-- Profile page with stats, highlights, tabs, user ID display
-- Profile edit modal (avatar, cover, name, username, bio) with save
-- OAuth signup (Google/Facebook) generates unique user IDs and saves all data
-- Monetization: $0.25 per 1k views ad revenue
-- Payout methods: Binance, Visa, Mastercard, Debit card
-- Payment method management modal (add anytime)
-- Fully mobile-responsive (desktop sidebar + mobile bottom nav)
+Instran - Full-featured social media app:
+- Dark theme, Instagram-like UI with Stories, Feed, Explore, Reels, Profile
+- Profile edit (avatar, cover, name, username, bio, DOB) with instant save
+- OAuth signup: Google & Facebook generate unique user IDs, auto-generate email/username
+- Video Reels with follow/unfollow creators, view counts, likes, comments, shares
+- Profile Reels tab sorted by "Most Popular" (views) or "Latest" (timestamp)
+- All new users start with 0 followers/following (realistic onboarding)
+- Monetization: $0.25 per 1k views, payout via Binance/Visa/Mastercard/Debit
+- Payment method management: add/edit anytime
+- Facebook friend import during registration (simulates importing 50 friends)
+- Fully mobile-responsive (desktop sidebar, mobile bottom nav)
+- Cute camera logo with gradient branding
 
 ## Quick Start Guide
 
@@ -121,4 +124,4 @@ export async function GET() {
 | 2026-04-16 | Fixed OAuth: Google/Facebook now generate unique user IDs (timestamp-based) |
 | 2026-04-16 | Fixed register to save dateOfBirth to user profile |
 | 2026-04-16 | Verified mobile responsiveness across all pages |
-| 2026-04-16 | All features complete and tested (typecheck + lint pass) |
+| 2026-04-16 | New features: zero-follower onboarding, reels follow/view counts, profile video sorting (popular/latest), ID badge on follow, Facebook friend import |
