@@ -1,0 +1,258 @@
+"use client";
+
+import { useState, useRef, useCallback } from "react";
+import Sidebar from "@/components/layout/Sidebar";
+
+const reels = [
+  {
+    id: 1,
+    username: "alice_92",
+    avatar: "A",
+    caption: "Sunset vibes in Goa 🌅 #travel #sunset #goa",
+    likes: 45200,
+    comments: 892,
+    shares: 1230,
+    gradient: "from-orange-400 via-rose-500 to-purple-600",
+    isAd: false,
+  },
+  {
+    id: 2,
+    username: "Sponsored",
+    avatar: "S",
+    caption: "🔥 Download SuperApp – The best app for 2026! #ad",
+    likes: 0,
+    comments: 0,
+    shares: 0,
+    gradient: "from-blue-600 via-cyan-500 to-teal-400",
+    isAd: true,
+    adCta: "Download Now",
+  },
+  {
+    id: 3,
+    username: "bob_dev",
+    avatar: "B",
+    caption: "Coding from the mountains ⛰️ Best office ever! #dev #remote",
+    likes: 28900,
+    comments: 504,
+    shares: 780,
+    gradient: "from-cyan-400 via-blue-500 to-indigo-600",
+    isAd: false,
+  },
+  {
+    id: 4,
+    username: "carol_art",
+    avatar: "C",
+    caption: "Speed painting session 🎨 Drop a ❤️ if you want the final result!",
+    likes: 89300,
+    comments: 2104,
+    shares: 4500,
+    gradient: "from-amber-400 via-orange-500 to-red-600",
+    isAd: false,
+  },
+  {
+    id: 5,
+    username: "Sponsored",
+    avatar: "S",
+    caption: "☕ Try BrewMaster Coffee – 30% off your first order! #ad #coffee",
+    likes: 0,
+    comments: 0,
+    shares: 0,
+    gradient: "from-amber-800 via-amber-600 to-yellow-500",
+    isAd: true,
+    adCta: "Shop Now",
+  },
+  {
+    id: 6,
+    username: "dave_photo",
+    avatar: "D",
+    caption: "Shot on phone. No edits. India is beautiful 🇮🇳 #photography",
+    likes: 134000,
+    comments: 3210,
+    shares: 8900,
+    gradient: "from-green-400 via-teal-500 to-cyan-400",
+    isAd: false,
+  },
+];
+
+function formatCount(n: number) {
+  if (n >= 1000000) return (n / 1000000).toFixed(1) + "M";
+  if (n >= 1000) return (n / 1000).toFixed(1) + "K";
+  return n.toString();
+}
+
+type Reel = typeof reels[number];
+
+function ReelCard({ reel, isActive }: { reel: Reel; isActive: boolean }) {
+  const [liked, setLiked] = useState(false);
+  const [likeCount, setLikeCount] = useState(reel.likes);
+  const [muted, setMuted] = useState(true);
+  const [playing, setPlaying] = useState(true);
+
+  const handleLike = () => {
+    setLiked((p) => { setLikeCount((c) => p ? c - 1 : c + 1); return !p; });
+  };
+
+  return (
+    <div className={`relative w-full h-full flex-shrink-0 transition-opacity duration-300 ${isActive ? "opacity-100" : "opacity-40"}`}>
+      {/* Video placeholder */}
+      <div className={`w-full h-full bg-gradient-to-b ${reel.gradient} absolute inset-0`} />
+
+      {/* Overlay gradient */}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20" />
+
+      {/* Ad badge */}
+      {reel.isAd && (
+        <div className="absolute top-4 left-4 bg-white/20 backdrop-blur-md px-3 py-1 rounded-full text-xs font-semibold text-white border border-white/30">
+          Sponsored
+        </div>
+      )}
+
+      {/* Play/Pause tap area */}
+      <div className="absolute inset-0 flex items-center justify-center" onClick={() => setPlaying((p) => !p)}>
+        {!playing && (
+          <div className="w-16 h-16 bg-black/40 rounded-full flex items-center justify-center backdrop-blur-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white" className="w-8 h-8 ml-1">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+          </div>
+        )}
+      </div>
+
+      {/* Right Actions */}
+      <div className="absolute right-4 bottom-24 flex flex-col items-center gap-6">
+        {/* Avatar */}
+        <div className="relative">
+          <div className={`w-11 h-11 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center font-bold text-base`}>
+            {reel.avatar}
+          </div>
+          <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-5 h-5 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-xs font-bold">+</div>
+        </div>
+
+        {/* Like */}
+        <button onClick={handleLike} className="flex flex-col items-center gap-1">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill={liked ? "currentColor" : "none"} stroke="currentColor" strokeWidth={2} className={`w-8 h-8 transition-colors ${liked ? "text-red-500" : "text-white"}`}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+          </svg>
+          {!reel.isAd && <span className="text-white text-xs font-semibold">{formatCount(likeCount)}</span>}
+        </button>
+
+        {/* Comment */}
+        {!reel.isAd && (
+          <button className="flex flex-col items-center gap-1">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth={2} className="w-8 h-8">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 20.25c4.97 0 9-3.694 9-8.25s-4.03-8.25-9-8.25S3 7.444 3 12c0 2.104.859 4.023 2.273 5.48.432.447.74 1.04.586 1.641a4.483 4.483 0 01-.923 1.785A5.969 5.969 0 006 21c1.282 0 2.47-.402 3.445-1.087.81.22 1.668.337 2.555.337z" />
+            </svg>
+            <span className="text-white text-xs font-semibold">{formatCount(reel.comments)}</span>
+          </button>
+        )}
+
+        {/* Share */}
+        {!reel.isAd && (
+          <button className="flex flex-col items-center gap-1">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth={2} className="w-8 h-8">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
+            </svg>
+            <span className="text-white text-xs font-semibold">{formatCount(reel.shares)}</span>
+          </button>
+        )}
+
+        {/* Mute */}
+        <button onClick={() => setMuted((m) => !m)} className="flex flex-col items-center gap-1">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white" className="w-6 h-6">
+            {muted ? (
+              <path d="M13.5 4.06c0-1.336-1.616-2.005-2.56-1.06l-4.5 4.5H4.508c-1.141 0-2.318.664-2.66 1.905A9.76 9.76 0 001.5 12c0 .898.121 1.768.35 2.595.341 1.24 1.518 1.905 2.659 1.905h1.93l4.5 4.5c.945.945 2.561.276 2.561-1.06V4.06zM17.78 9.22a.75.75 0 10-1.06 1.06L18.44 12l-1.72 1.72a.75.75 0 001.06 1.06l1.72-1.72 1.72 1.72a.75.75 0 101.06-1.06L20.56 12l1.72-1.72a.75.75 0 00-1.06-1.06l-1.72 1.72-1.72-1.72z" />
+            ) : (
+              <path d="M13.5 4.06c0-1.336-1.616-2.005-2.56-1.06l-4.5 4.5H4.508c-1.141 0-2.318.664-2.66 1.905A9.76 9.76 0 001.5 12c0 .898.121 1.768.35 2.595.341 1.24 1.518 1.905 2.659 1.905h1.93l4.5 4.5c.945.945 2.561.276 2.561-1.06V4.06zM18.584 5.106a.75.75 0 011.06 0c3.808 3.807 3.808 9.98 0 13.788a.75.75 0 11-1.06-1.06 8.25 8.25 0 000-11.668.75.75 0 010-1.06z" />
+            )}
+          </svg>
+        </button>
+
+        {/* More */}
+        <button>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white" className="w-6 h-6">
+            <path fillRule="evenodd" d="M4.5 12a1.5 1.5 0 113 0 1.5 1.5 0 01-3 0zm6 0a1.5 1.5 0 113 0 1.5 1.5 0 01-3 0zm6 0a1.5 1.5 0 113 0 1.5 1.5 0 01-3 0z" clipRule="evenodd" />
+          </svg>
+        </button>
+      </div>
+
+      {/* Bottom Info */}
+      <div className="absolute bottom-8 left-4 right-16">
+        <div className="flex items-center gap-2 mb-2">
+          <span className="font-semibold text-sm">{reel.username}</span>
+          {reel.isAd && <span className="text-xs bg-white/20 px-2 py-0.5 rounded-full">Ad</span>}
+          {!reel.isAd && (
+            <button className="text-xs border border-white px-3 py-0.5 rounded-full hover:bg-white/10 transition-colors">Follow</button>
+          )}
+        </div>
+        <p className="text-sm text-white/90 line-clamp-2">{reel.caption}</p>
+        {reel.isAd && "adCta" in reel && (
+          <button className="mt-3 flex items-center gap-2 bg-white text-black font-semibold text-sm px-5 py-2 rounded-xl hover:bg-neutral-100 transition-colors">
+            {reel.adCta}
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4">
+              <path fillRule="evenodd" d="M16.72 7.72a.75.75 0 011.06 0l3.75 3.75a.75.75 0 010 1.06l-3.75 3.75a.75.75 0 11-1.06-1.06l2.47-2.47H3a.75.75 0 010-1.5h16.19l-2.47-2.47a.75.75 0 010-1.06z" clipRule="evenodd" />
+            </svg>
+          </button>
+        )}
+
+        {/* Music ticker */}
+        {!reel.isAd && (
+          <div className="flex items-center gap-2 mt-2">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white" className="w-4 h-4 flex-shrink-0">
+              <path fillRule="evenodd" d="M19.952 1.651a.75.75 0 01.298.599V16.303a3 3 0 01-2.176 2.884l-1.32.377a2.553 2.553 0 11-1.403-4.909l2.311-.66a1.5 1.5 0 001.088-1.442V6.994l-9 2.572v9.737a3 3 0 01-2.176 2.884l-1.32.377a2.553 2.553 0 11-1.402-4.909l2.31-.66a1.5 1.5 0 001.088-1.442V9.017 5.25a.75.75 0 01.544-.721l10.5-3a.75.75 0 01.658.122z" clipRule="evenodd" />
+            </svg>
+            <p className="text-xs text-white/70 truncate">Original audio · {reel.username}</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default function ReelsPage() {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [feedTab, setFeedTab] = useState<"foryou" | "following">("foryou");
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const handleScroll = useCallback(() => {
+    if (!containerRef.current) return;
+    const scrollTop = containerRef.current.scrollTop;
+    const height = containerRef.current.clientHeight;
+    const idx = Math.round(scrollTop / height);
+    setActiveIndex(idx);
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-black">
+      <Sidebar />
+
+      <div className="md:ml-64 h-screen relative overflow-hidden">
+        {/* Tabs */}
+        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-20 flex gap-1 bg-black/40 backdrop-blur-md rounded-full p-1">
+          <button onClick={() => setFeedTab("foryou")} className={`px-4 py-1.5 rounded-full text-sm font-semibold transition-colors ${feedTab === "foryou" ? "bg-white text-black" : "text-white"}`}>For You</button>
+          <button onClick={() => setFeedTab("following")} className={`px-4 py-1.5 rounded-full text-sm font-semibold transition-colors ${feedTab === "following" ? "bg-white text-black" : "text-white"}`}>Following</button>
+        </div>
+
+        {/* Reels container - snap scroll */}
+        <div
+          ref={containerRef}
+          onScroll={handleScroll}
+          className="h-full overflow-y-scroll snap-y snap-mandatory"
+          style={{ scrollbarWidth: "none" }}
+        >
+          {reels.map((reel, i) => (
+            <div key={reel.id} className="h-screen w-full snap-start snap-always flex-shrink-0 relative">
+              <ReelCard reel={reel} isActive={i === activeIndex} />
+            </div>
+          ))}
+        </div>
+
+        {/* Scroll indicator dots */}
+        <div className="absolute right-3 top-1/2 -translate-y-1/2 z-10 flex flex-col gap-1.5">
+          {reels.map((_, i) => (
+            <div key={i} className={`rounded-full transition-all ${i === activeIndex ? "w-1.5 h-4 bg-white" : "w-1.5 h-1.5 bg-white/40"}`} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

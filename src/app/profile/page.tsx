@@ -1,118 +1,276 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import Sidebar from "@/components/layout/Sidebar";
+import { useAuth } from "@/context/AuthContext";
 
 const tabs = ["Posts", "Reels", "Tagged"];
 
 const profilePosts = [
-  { id: 1, gradient: "from-rose-400 via-fuchsia-500 to-indigo-500" },
-  { id: 2, gradient: "from-cyan-400 via-blue-500 to-purple-600" },
-  { id: 3, gradient: "from-amber-400 via-orange-500 to-red-500" },
-  { id: 4, gradient: "from-green-400 via-teal-500 to-cyan-600" },
-  { id: 5, gradient: "from-violet-400 via-purple-500 to-pink-500" },
-  { id: 6, gradient: "from-yellow-400 via-orange-400 to-red-400" },
-  { id: 7, gradient: "from-indigo-400 via-blue-500 to-cyan-400" },
-  { id: 8, gradient: "from-pink-400 via-rose-500 to-red-500" },
-  { id: 9, gradient: "from-teal-400 via-green-500 to-emerald-400" },
+  { id: 1, gradient: "from-rose-400 via-fuchsia-500 to-indigo-500", isVideo: false },
+  { id: 2, gradient: "from-cyan-400 via-blue-500 to-purple-600", isVideo: true },
+  { id: 3, gradient: "from-amber-400 via-orange-500 to-red-500", isVideo: false },
+  { id: 4, gradient: "from-green-400 via-teal-500 to-cyan-600", isVideo: false },
+  { id: 5, gradient: "from-violet-400 via-purple-500 to-pink-500", isVideo: true },
+  { id: 6, gradient: "from-yellow-400 via-orange-400 to-red-400", isVideo: false },
+  { id: 7, gradient: "from-indigo-400 via-blue-500 to-cyan-400", isVideo: false },
+  { id: 8, gradient: "from-pink-400 via-rose-500 to-red-500", isVideo: true },
+  { id: 9, gradient: "from-teal-400 via-green-500 to-emerald-400", isVideo: false },
 ];
 
+function EditProfileModal({ onClose }: { onClose: () => void }) {
+  const { user, updateProfile } = useAuth();
+  const [displayName, setDisplayName] = useState(user?.displayName ?? "");
+  const [username, setUsername] = useState(user?.username ?? "");
+  const [bio, setBio] = useState(user?.bio ?? "");
+  const avatarRef = useRef<HTMLInputElement>(null);
+  const coverRef = useRef<HTMLInputElement>(null);
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(user?.avatar ?? null);
+  const [coverPreview, setCoverPreview] = useState<string | null>(user?.coverPhoto ?? null);
+
+  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) setAvatarPreview(URL.createObjectURL(file));
+  };
+
+  const handleCoverChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) setCoverPreview(URL.createObjectURL(file));
+  };
+
+  const handleSave = () => {
+    updateProfile({ displayName, username, bio, avatar: avatarPreview, coverPhoto: coverPreview });
+    onClose();
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+      <div className="bg-neutral-950 border border-neutral-800 rounded-2xl w-full max-w-md overflow-hidden">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-neutral-800">
+          <button onClick={onClose} className="text-neutral-400 hover:text-white">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-6 h-6">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+          <h2 className="font-semibold">Edit Profile</h2>
+          <button onClick={handleSave} className="text-blue-400 font-semibold text-sm hover:text-blue-300">Save</button>
+        </div>
+
+        <div className="p-5 flex flex-col gap-5">
+          {/* Cover photo */}
+          <div>
+            <label className="text-xs text-neutral-400 mb-2 block">Cover photo</label>
+            <div
+              className="relative h-28 rounded-xl overflow-hidden cursor-pointer group"
+              onClick={() => coverRef.current?.click()}
+            >
+              {coverPreview ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={coverPreview} alt="Cover" className="w-full h-full object-cover" />
+              ) : (
+                <div className="w-full h-full bg-gradient-to-r from-purple-800 to-pink-700" />
+              )}
+              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white" className="w-8 h-8">
+                  <path d="M12 9a3.75 3.75 0 100 7.5A3.75 3.75 0 0012 9z" />
+                  <path fillRule="evenodd" d="M9.344 3.071a49.52 49.52 0 015.312 0c.967.052 1.83.585 2.332 1.39l.821 1.317c.24.383.645.643 1.11.71.386.054.77.113 1.152.177 1.432.239 2.429 1.493 2.429 2.909V18a3 3 0 01-3 3h-15a3 3 0 01-3-3V9.574c0-1.416.997-2.67 2.429-2.909.382-.064.766-.123 1.151-.178a1.56 1.56 0 001.11-.71l.822-1.315a2.942 2.942 0 012.332-1.39zM6.75 12.75a5.25 5.25 0 1110.5 0 5.25 5.25 0 01-10.5 0zm12-1.5a.75.75 0 100-1.5.75.75 0 000 1.5z" clipRule="evenodd" />
+                </svg>
+              </div>
+              <input ref={coverRef} type="file" accept="image/*" className="hidden" onChange={handleCoverChange} />
+            </div>
+          </div>
+
+          {/* Avatar */}
+          <div className="flex items-center gap-4">
+            <div
+              className="relative cursor-pointer group flex-shrink-0"
+              onClick={() => avatarRef.current?.click()}
+            >
+              <div className="w-20 h-20 rounded-full overflow-hidden border-4 border-neutral-900">
+                {avatarPreview ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={avatarPreview} alt="Avatar" className="w-full h-full object-cover" />
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-2xl font-bold">
+                    {(displayName || username || "U")[0].toUpperCase()}
+                  </div>
+                )}
+              </div>
+              <div className="absolute inset-0 rounded-full bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white" className="w-6 h-6">
+                  <path d="M12 9a3.75 3.75 0 100 7.5A3.75 3.75 0 0012 9z" />
+                  <path fillRule="evenodd" d="M9.344 3.071a49.52 49.52 0 015.312 0c.967.052 1.83.585 2.332 1.39l.821 1.317c.24.383.645.643 1.11.71.386.054.77.113 1.152.177 1.432.239 2.429 1.493 2.429 2.909V18a3 3 0 01-3 3h-15a3 3 0 01-3-3V9.574c0-1.416.997-2.67 2.429-2.909.382-.064.766-.123 1.151-.178a1.56 1.56 0 001.11-.71l.822-1.315a2.942 2.942 0 012.332-1.39zM6.75 12.75a5.25 5.25 0 1110.5 0 5.25 5.25 0 01-10.5 0zm12-1.5a.75.75 0 100-1.5.75.75 0 000 1.5z" clipRule="evenodd" />
+                </svg>
+              </div>
+              <input ref={avatarRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarChange} />
+            </div>
+            <div>
+              <p className="font-semibold text-sm">{username}</p>
+              <button onClick={() => avatarRef.current?.click()} className="text-blue-400 text-sm font-semibold hover:text-blue-300">
+                Change profile photo
+              </button>
+            </div>
+          </div>
+
+          {/* Fields */}
+          <div className="flex flex-col gap-3">
+            <div>
+              <label className="text-xs text-neutral-400 mb-1 block">Display Name</label>
+              <input type="text" value={displayName} onChange={(e) => setDisplayName(e.target.value)} className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-4 py-2.5 text-sm text-white outline-none focus:border-neutral-500" />
+            </div>
+            <div>
+              <label className="text-xs text-neutral-400 mb-1 block">Username</label>
+              <div className="relative">
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-500 text-sm">@</span>
+                <input type="text" value={username} onChange={(e) => setUsername(e.target.value)} className="w-full bg-neutral-900 border border-neutral-700 rounded-xl pl-8 pr-4 py-2.5 text-sm text-white outline-none focus:border-neutral-500" />
+              </div>
+            </div>
+            <div>
+              <label className="text-xs text-neutral-400 mb-1 block">Bio</label>
+              <textarea value={bio} onChange={(e) => setBio(e.target.value)} rows={3} className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-4 py-2.5 text-sm text-white outline-none focus:border-neutral-500 resize-none" />
+              <p className="text-xs text-neutral-600 mt-1 text-right">{bio.length}/150</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function ProfilePage() {
+  const { user, logout } = useAuth();
   const [activeTab, setActiveTab] = useState("Posts");
   const [following, setFollowing] = useState(false);
+  const [showEdit, setShowEdit] = useState(false);
+
+  const displayUser = user ?? {
+    username: "yourhandle",
+    displayName: "Your Name",
+    bio: "Living the best life 🌟\nPhotography | Travel | Food\n📍 Mumbai, India",
+    followers: 1234,
+    following: 567,
+    posts: 9,
+    avatar: null,
+    coverPhoto: null,
+    verified: false,
+    isMonetized: false,
+  };
 
   return (
     <div className="min-h-screen bg-black">
       <Sidebar />
+      {showEdit && <EditProfileModal onClose={() => setShowEdit(false)} />}
 
-      <main className="md:ml-64 px-4 pt-4 pb-20 md:pb-4">
+      <main className="md:ml-64 pb-20 md:pb-4">
         <div className="max-w-[935px] mx-auto">
+          {/* Cover Photo */}
+          <div className="relative h-40 md:h-56 bg-gradient-to-r from-purple-800 via-pink-700 to-orange-600 overflow-hidden">
+            {displayUser.coverPhoto && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={displayUser.coverPhoto} alt="Cover" className="w-full h-full object-cover" />
+            )}
+            {user && (
+              <button
+                onClick={() => setShowEdit(true)}
+                className="absolute bottom-3 right-3 bg-black/50 backdrop-blur-sm px-3 py-1.5 rounded-xl text-xs font-semibold text-white hover:bg-black/70 transition-colors flex items-center gap-1.5"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-4 h-4">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM18.75 10.5h.008v.008h-.008V10.5z" />
+                </svg>
+                Edit cover
+              </button>
+            )}
+          </div>
+
           {/* Profile Header */}
-          <div className="flex flex-col md:flex-row gap-6 md:gap-16 mb-8">
-            {/* Avatar */}
-            <div className="flex justify-center md:justify-start">
-              <div className="p-[3px] rounded-full bg-gradient-to-tr from-yellow-400 via-pink-500 to-purple-600">
-                <div className="bg-black p-[3px] rounded-full">
-                  <div className="w-20 h-20 md:w-36 md:h-36 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-3xl md:text-5xl font-bold">
-                    U
-                  </div>
+          <div className="px-4 md:px-6">
+            {/* Avatar row */}
+            <div className="flex items-end justify-between -mt-12 mb-4">
+              <div
+                className="relative cursor-pointer group"
+                onClick={user ? () => setShowEdit(true) : undefined}
+              >
+                <div className="w-24 h-24 md:w-32 md:h-32 rounded-full border-4 border-black overflow-hidden">
+                  {displayUser.avatar ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={displayUser.avatar} alt="Avatar" className="w-full h-full object-cover" />
+                  ) : (
+                    <div className="w-full h-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-3xl md:text-4xl font-bold">
+                      {(displayUser.displayName || displayUser.username || "U")[0].toUpperCase()}
+                    </div>
+                  )}
                 </div>
+                {user && (
+                  <div className="absolute inset-0 rounded-full bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white" className="w-7 h-7">
+                      <path d="M12 9a3.75 3.75 0 100 7.5A3.75 3.75 0 0012 9z" />
+                      <path fillRule="evenodd" d="M9.344 3.071a49.52 49.52 0 015.312 0c.967.052 1.83.585 2.332 1.39l.821 1.317c.24.383.645.643 1.11.71.386.054.77.113 1.152.177 1.432.239 2.429 1.493 2.429 2.909V18a3 3 0 01-3 3h-15a3 3 0 01-3-3V9.574c0-1.416.997-2.67 2.429-2.909.382-.064.766-.123 1.151-.178a1.56 1.56 0 001.11-.71l.822-1.315a2.942 2.942 0 012.332-1.39zM6.75 12.75a5.25 5.25 0 1110.5 0 5.25 5.25 0 01-10.5 0zm12-1.5a.75.75 0 100-1.5.75.75 0 000 1.5z" clipRule="evenodd" />
+                    </svg>
+                  </div>
+                )}
+              </div>
+
+              {/* Buttons */}
+              <div className="flex gap-2 mb-2">
+                {user ? (
+                  <>
+                    <button onClick={() => setShowEdit(true)} className="px-4 py-1.5 text-sm font-semibold rounded-xl bg-neutral-800 text-white hover:bg-neutral-700 transition-colors">
+                      Edit profile
+                    </button>
+                    <button onClick={logout} className="px-3 py-1.5 text-sm font-semibold rounded-xl bg-neutral-800 text-white hover:bg-neutral-700 transition-colors">
+                      Log out
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button onClick={() => setFollowing((f) => !f)} className={`px-4 py-1.5 text-sm font-semibold rounded-xl transition-colors ${following ? "bg-neutral-800 text-white hover:bg-neutral-700" : "bg-gradient-to-r from-purple-600 to-pink-600 text-white hover:opacity-90"}`}>
+                      {following ? "Following" : "Follow"}
+                    </button>
+                    <button className="px-4 py-1.5 text-sm font-semibold rounded-xl bg-neutral-800 text-white hover:bg-neutral-700 transition-colors">
+                      Message
+                    </button>
+                  </>
+                )}
               </div>
             </div>
 
-            {/* Info */}
-            <div className="flex-1">
-              {/* Username + Buttons */}
-              <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-4">
-                <h1 className="text-xl font-light">username</h1>
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => setFollowing((f) => !f)}
-                    className={`px-4 py-1.5 text-sm font-semibold rounded-lg transition-colors ${
-                      following
-                        ? "bg-neutral-800 text-white hover:bg-neutral-700"
-                        : "bg-blue-500 text-white hover:bg-blue-600"
-                    }`}
-                  >
-                    {following ? "Following" : "Follow"}
-                  </button>
-                  <button className="px-4 py-1.5 text-sm font-semibold rounded-lg bg-neutral-800 text-white hover:bg-neutral-700 transition-colors">
-                    Message
-                  </button>
-                  <button className="px-3 py-1.5 text-sm font-semibold rounded-lg bg-neutral-800 text-white hover:bg-neutral-700 transition-colors">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth={2}
-                      className="w-4 h-4"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M19 9l-7 7-7-7"
-                      />
-                    </svg>
-                  </button>
-                </div>
+            {/* Name + stats */}
+            <div className="mb-4">
+              <div className="flex items-center gap-2">
+                <h1 className="text-xl font-bold">{displayUser.displayName}</h1>
+                {displayUser.verified && (
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5 text-blue-400">
+                    <path fillRule="evenodd" d="M8.603 3.799A4.49 4.49 0 0112 2.25c1.357 0 2.573.6 3.397 1.549a4.49 4.49 0 013.498 1.307 4.491 4.491 0 011.307 3.497A4.49 4.49 0 0121.75 12a4.49 4.49 0 01-1.549 3.397 4.491 4.491 0 01-1.307 3.497 4.491 4.491 0 01-3.497 1.307A4.49 4.49 0 0112 21.75a4.49 4.49 0 01-3.397-1.549 4.49 4.49 0 01-3.498-1.306 4.491 4.491 0 01-1.307-3.498A4.49 4.49 0 012.25 12c0-1.357.6-2.573 1.549-3.397a4.49 4.49 0 011.307-3.497 4.49 4.49 0 013.497-1.307zm7.007 6.387a.75.75 0 10-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.14-.094l3.75-5.25z" clipRule="evenodd" />
+                  </svg>
+                )}
+                {displayUser.isMonetized && (
+                  <span className="text-xs bg-yellow-500/20 text-yellow-400 border border-yellow-500/30 px-2 py-0.5 rounded-full font-semibold">Monetized</span>
+                )}
               </div>
+              <p className="text-neutral-400 text-sm">@{displayUser.username}</p>
+            </div>
 
-              {/* Stats */}
-              <div className="flex gap-6 mb-4">
-                <div className="text-center sm:text-left">
-                  <span className="font-semibold">9</span>{" "}
-                  <span className="text-neutral-400 text-sm">posts</span>
-                </div>
-                <div className="text-center sm:text-left">
-                  <span className="font-semibold">1,234</span>{" "}
-                  <span className="text-neutral-400 text-sm">followers</span>
-                </div>
-                <div className="text-center sm:text-left">
-                  <span className="font-semibold">567</span>{" "}
-                  <span className="text-neutral-400 text-sm">following</span>
-                </div>
-              </div>
+            {/* Stats */}
+            <div className="flex gap-8 mb-4">
+              <div><span className="font-bold">{displayUser.posts}</span> <span className="text-neutral-400 text-sm">posts</span></div>
+              <div><span className="font-bold">{displayUser.followers.toLocaleString()}</span> <span className="text-neutral-400 text-sm">followers</span></div>
+              <div><span className="font-bold">{displayUser.following.toLocaleString()}</span> <span className="text-neutral-400 text-sm">following</span></div>
+            </div>
 
-              {/* Bio */}
-              <div>
-                <p className="font-semibold text-sm">Display Name</p>
-                <p className="text-sm text-neutral-300 mt-1">
-                  Living the best life 🌟
-                  <br />
-                  Photography | Travel | Food
-                  <br />
-                  📍 Mumbai, India
-                </p>
-              </div>
+            {/* Bio */}
+            <div className="mb-6">
+              {displayUser.bio.split("\n").map((line, i) => (
+                <p key={i} className="text-sm text-neutral-300">{line}</p>
+              ))}
             </div>
           </div>
 
           {/* Highlights */}
-          <div className="flex gap-4 overflow-x-auto pb-2 mb-6 border-b border-neutral-800 scrollbar-hide">
+          <div className="flex gap-4 overflow-x-auto pb-2 mb-4 border-b border-neutral-800 px-4 md:px-6 scrollbar-hide">
             {["Travel", "Food", "Art", "Selfies", "Moments"].map((label) => (
               <div key={label} className="flex flex-col items-center gap-1.5 flex-shrink-0 cursor-pointer">
-                <div className="w-16 h-16 rounded-full border-2 border-neutral-700 flex items-center justify-center">
+                <div className="w-16 h-16 rounded-full border-2 border-neutral-700 flex items-center justify-center overflow-hidden">
                   <div className="w-14 h-14 rounded-full bg-gradient-to-br from-neutral-700 to-neutral-600" />
                 </div>
                 <span className="text-xs text-neutral-400">{label}</span>
@@ -127,17 +285,9 @@ export default function ProfilePage() {
           </div>
 
           {/* Tabs */}
-          <div className="flex border-b border-neutral-800 mb-1">
+          <div className="flex border-b border-neutral-800">
             {tabs.map((tab) => (
-              <button
-                key={tab}
-                onClick={() => setActiveTab(tab)}
-                className={`flex-1 py-3 text-xs font-semibold tracking-widest uppercase flex items-center justify-center gap-1.5 transition-colors ${
-                  activeTab === tab
-                    ? "border-t border-white text-white"
-                    : "text-neutral-500 hover:text-neutral-300"
-                }`}
-              >
+              <button key={tab} onClick={() => setActiveTab(tab)} className={`flex-1 py-3 text-xs font-semibold tracking-widest uppercase flex items-center justify-center transition-colors ${activeTab === tab ? "border-t-2 border-white text-white" : "text-neutral-500 hover:text-neutral-300"}`}>
                 {tab}
               </button>
             ))}
@@ -146,25 +296,22 @@ export default function ProfilePage() {
           {/* Grid */}
           <div className="grid grid-cols-3 gap-0.5">
             {profilePosts.map((post) => (
-              <div
-                key={post.id}
-                className="relative group cursor-pointer overflow-hidden"
-                style={{ aspectRatio: "1/1" }}
-              >
-                <div
-                  className={`w-full h-full bg-gradient-to-br ${post.gradient} min-h-[100px]`}
-                />
-                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                  <div className="flex items-center gap-1 text-white font-semibold text-sm">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
-                      className="w-5 h-5"
-                    >
-                      <path d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0112 5.052 5.5 5.5 0 0116.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z" />
+              <div key={post.id} className="relative group cursor-pointer overflow-hidden" style={{ aspectRatio: "1/1" }}>
+                <div className={`w-full h-full bg-gradient-to-br ${post.gradient} min-h-[100px]`} />
+                {post.isVideo && (
+                  <div className="absolute top-2 right-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white" className="w-5 h-5 drop-shadow">
+                      <path d="M4.5 4.5a3 3 0 00-3 3v9a3 3 0 003 3h8.25a3 3 0 003-3v-9a3 3 0 00-3-3H4.5zM19.94 18.75l-2.69-2.69V7.94l2.69-2.69c.944-.945 2.56-.276 2.56 1.06v11.38c0 1.336-1.616 2.005-2.56 1.06z" />
                     </svg>
                   </div>
+                )}
+                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
+                  <span className="text-white font-semibold text-sm flex items-center gap-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
+                      <path d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0112 5.052 5.5 5.5 0 0116.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z" />
+                    </svg>
+                    1.2K
+                  </span>
                 </div>
               </div>
             ))}
