@@ -10,6 +10,7 @@ export interface User {
   avatar: string | null;
   coverPhoto: string | null;
   bio: string;
+  dateOfBirth: string;
   followers: number;
   following: number;
   posts: number;
@@ -30,7 +31,7 @@ interface AuthContextType {
   user: User | null;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<boolean>;
-  register: (username: string, email: string, password: string) => Promise<boolean>;
+  register: (username: string, email: string, password: string, dateOfBirth: string) => Promise<boolean>;
   loginWithGoogle: () => Promise<void>;
   loginWithFacebook: () => Promise<void>;
   logout: () => void;
@@ -47,6 +48,7 @@ const MOCK_USER: User = {
   avatar: null,
   coverPhoto: null,
   bio: "Living the best life 🌟\nPhotography | Travel | Food\n📍 Mumbai, India",
+  dateOfBirth: "",
   followers: 1234,
   following: 567,
   posts: 9,
@@ -72,19 +74,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.setItem("instaclone_user", JSON.stringify(u));
   };
 
-  const login = async (email: string, _password: string): Promise<boolean> => {
+   const login = async (email: string, _password: string): Promise<boolean> => {
     setIsLoading(true);
     await new Promise((r) => setTimeout(r, 800));
     // Mock: accept any credentials
-    persistUser({ ...MOCK_USER, email, username: email.split("@")[0] });
+    persistUser({ ...MOCK_USER, email, username: email.split("@")[0], dateOfBirth: "1990-01-01" });
     setIsLoading(false);
     return true;
   };
 
-  const register = async (username: string, email: string, _password: string): Promise<boolean> => {
+  const register = async (username: string, email: string, _password: string, dateOfBirth: string): Promise<boolean> => {
     setIsLoading(true);
     await new Promise((r) => setTimeout(r, 1000));
-    persistUser({ ...MOCK_USER, username, email, displayName: username });
+    persistUser({ ...MOCK_USER, username, email, displayName: username, dateOfBirth });
     setIsLoading(false);
     return true;
   };
@@ -92,14 +94,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loginWithGoogle = async () => {
     setIsLoading(true);
     await new Promise((r) => setTimeout(r, 800));
-    persistUser({ ...MOCK_USER, username: "google_user", email: "user@gmail.com", displayName: "Google User" });
+    // Simulate OAuth - in real app, this would come from Google OAuth response
+    const googleId = `google_${Date.now()}`;
+    const email = `user${Date.now()}@gmail.com`;
+    persistUser({
+      ...MOCK_USER,
+      id: googleId,
+      username: `google_user_${Date.now()}`,
+      email,
+      displayName: "Google User",
+      bio: "",
+      dateOfBirth: "1995-01-01",
+    });
     setIsLoading(false);
   };
 
   const loginWithFacebook = async () => {
     setIsLoading(true);
     await new Promise((r) => setTimeout(r, 800));
-    persistUser({ ...MOCK_USER, username: "fb_user", email: "user@facebook.com", displayName: "Facebook User" });
+    // Simulate OAuth - in real app, this would come from Facebook OAuth response
+    const facebookId = `fb_${Date.now()}`;
+    const email = `user${Date.now()}@facebook.com`;
+    persistUser({
+      ...MOCK_USER,
+      id: facebookId,
+      username: `fb_user_${Date.now()}`,
+      email,
+      displayName: "Facebook User",
+      bio: "",
+      dateOfBirth: "1998-01-01",
+    });
     setIsLoading(false);
   };
 

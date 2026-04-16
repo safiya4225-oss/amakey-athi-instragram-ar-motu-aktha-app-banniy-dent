@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import Logo from "@/components/layout/Logo";
 
 export default function LoginPage() {
   const { login, loginWithGoogle, loginWithFacebook, isLoading } = useAuth();
@@ -44,9 +45,7 @@ export default function LoginPage() {
       <div className="w-full max-w-sm">
         {/* Logo */}
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400 bg-clip-text text-transparent">
-            InstaClone
-          </h1>
+          <Logo size="lg" />
           <p className="text-neutral-500 text-sm mt-2">Share your world</p>
         </div>
 

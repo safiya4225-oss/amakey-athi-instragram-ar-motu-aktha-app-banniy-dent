@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import CreatePostModal from "@/components/ui/CreatePostModal";
+import Logo from "@/components/layout/Logo";
 
 const navItems = [
   {
@@ -75,9 +76,7 @@ export default function Sidebar() {
         {/* Logo */}
         <div className="px-3 mb-8">
           <Link href="/">
-            <span className="text-2xl font-bold bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400 bg-clip-text text-transparent">
-              InstaClone
-            </span>
+            <Logo size="md" />
           </Link>
         </div>
 

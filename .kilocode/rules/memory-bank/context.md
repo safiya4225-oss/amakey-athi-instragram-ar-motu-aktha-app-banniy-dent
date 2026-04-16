@@ -14,16 +14,20 @@ The template is a clean Next.js 16 starter with TypeScript and Tailwind CSS 4. I
 - [x] ESLint configuration
 - [x] Memory bank documentation
 - [x] Recipe system for common features
-- [x] Instagram-like social media app (InstaClone)
-  - Home feed with stories, like/bookmark/share actions
-  - Explore page with image grid and hover overlays
-  - Profile page with follow button, highlights, post grid, tabs
-  - Responsive sidebar (desktop) + bottom nav (mobile)
-- [x] Profile editing with save functionality
-- [x] Google & Facebook OAuth signup with user ID display
-- [x] Video monetization: $0.25 per 1k views
-- [x] Payment methods: Binance, Visa, Mastercard, Debit card
-- [x] Payment method management modal (add/edit anytime)
+ - [x] Instagram-like social media app (Instran)
+   - Home feed with stories, like/bookmark/share actions
+   - Explore page with image grid and hover overlays
+   - Profile page with stats, highlights, tabs, user ID display
+   - Responsive sidebar (desktop) + bottom nav (mobile)
+   - Cute camera logo with gradient (purple-pink-orange)
+ - [x] Profile editing with save functionality (username, bio, avatar, cover)
+ - [x] Google & Facebook OAuth signup with unique user IDs and DOB
+ - [x] Date of birth saved during registration
+ - [x] Video monetization: $0.25 per 1k views (USD)
+ - [x] Payment methods: Binance, Visa, Mastercard, Debit card
+ - [x] Payment method management modal (add/change anytime)
+ - [x] Full mobile responsiveness verified
+ - [x] All OAuth flows generate persistent unique user IDs
 
 ## Current Structure
 
@@ -31,30 +35,33 @@ The template is a clean Next.js 16 starter with TypeScript and Tailwind CSS 4. I
 |----------------|---------|--------|
 | `src/app/page.tsx` | Home feed page | ✅ Ready |
 | `src/app/explore/page.tsx` | Explore grid page | ✅ Ready |
-| `src/app/profile/page.tsx` | Profile page with edit modal | ✅ Ready |
+| `src/app/profile/page.tsx` | Profile page with edit modal and user ID display | ✅ Ready |
 | `src/app/monetize/page.tsx` | Monetization dashboard with payment management | ✅ Ready |
-| `src/app/register/page.tsx` | Registration with Google/Facebook OAuth | ✅ Ready |
+| `src/app/register/page.tsx` | Registration with Google/Facebook OAuth and DOB | ✅ Ready |
+| `src/app/login/page.tsx` | Login page with OAuth options | ✅ Ready |
 | `src/app/reels/page.tsx` | Reels/video feed page | ✅ Ready |
-| `src/app/layout.tsx` | Root layout | ✅ Ready |
+| `src/app/layout.tsx` | Root layout with Instran branding | ✅ Ready |
 | `src/components/layout/Sidebar.tsx` | Desktop sidebar + mobile bottom nav | ✅ Ready |
+| `src/components/layout/Logo.tsx` | Cute camera logo with gradient | ✅ Ready |
 | `src/components/ui/Stories.tsx` | Stories row | ✅ Ready |
 | `src/components/ui/PostCard.tsx` | Post card with like/comment/share | ✅ Ready |
-| `src/context/AuthContext.tsx` | Auth state with User & PaymentMethod types | ✅ Ready |
+| `src/context/AuthContext.tsx` | Auth state with User, PaymentMethod types, DOB support | ✅ Ready |
 | `.kilocode/` | AI context & recipes | ✅ Ready |
 
 ## Current Focus
 
-Instagram-like app (InstaClone) with monetization features:
+Instran - Instagram-like social media app with monetization:
 - Dark theme (Instagram-style)
 - Stories row with gradient rings
 - Post feed with like/bookmark interactions
 - Explore page with photo grid
 - Profile page with stats, highlights, tabs, user ID display
-- Profile edit modal with save button
-- OAuth signup (Google/Facebook) with user ID
-- Monetization dashboard: $0.25 per 1k views ad revenue
+- Profile edit modal (avatar, cover, name, username, bio) with save
+- OAuth signup (Google/Facebook) generates unique user IDs and saves all data
+- Monetization: $0.25 per 1k views ad revenue
 - Payout methods: Binance, Visa, Mastercard, Debit card
-- Payment method management (add/change anytime)
+- Payment method management modal (add anytime)
+- Fully mobile-responsive (desktop sidebar + mobile bottom nav)
 
 ## Quick Start Guide
 
@@ -110,5 +117,8 @@ export async function GET() {
 |------|---------|
 | Initial | Template created with base setup |
 | 2026-04-16 | Built Instagram-like app (InstaClone) with feed, stories, explore, profile pages |
-| 2026-04-16 | Added profile edit with save, OAuth signup with user ID display |
-| 2026-04-16 | Implemented monetization: $0.25/1k views, Binance/Visa/Mastercard/Debit card payout options, payment management modal |
+| 2026-04-16 | Renamed to Instran, added cute camera logo with gradient |
+| 2026-04-16 | Fixed OAuth: Google/Facebook now generate unique user IDs (timestamp-based) |
+| 2026-04-16 | Fixed register to save dateOfBirth to user profile |
+| 2026-04-16 | Verified mobile responsiveness across all pages |
+| 2026-04-16 | All features complete and tested (typecheck + lint pass) |

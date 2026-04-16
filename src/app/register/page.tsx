@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import Logo from "@/components/layout/Logo";
 
 export default function RegisterPage() {
   const { register, loginWithGoogle, loginWithFacebook, isLoading } = useAuth();
@@ -40,7 +41,7 @@ export default function RegisterPage() {
     if (!dob) { setError("Please enter your date of birth."); return; }
     if (!captchaDone) { setError("Please verify you are human."); return; }
     setError("");
-    const ok = await register(username, email, password);
+    const ok = await register(username, email, password, dob);
     if (ok) router.push("/");
   };
 
@@ -51,9 +52,9 @@ export default function RegisterPage() {
     <div className="min-h-screen bg-black flex items-center justify-center px-4 py-8">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400 bg-clip-text text-transparent">
-            InstaClone
-          </h1>
+          <div className="flex justify-center mb-2">
+            <Logo size="lg" />
+          </div>
           <p className="text-neutral-400 text-sm mt-2">Sign up to see photos and videos</p>
         </div>
 
@@ -116,7 +117,7 @@ export default function RegisterPage() {
               <div>
                 <label className="block text-xs text-neutral-400 mb-1">Date of birth</label>
                 <input type="date" value={dob} onChange={(e) => setDob(e.target.value)} className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-neutral-500 transition-colors" />
-                <p className="text-xs text-neutral-600 mt-1">You must be 13 or older to use InstaClone.</p>
+                <p className="text-xs text-neutral-600 mt-1">You must be 13 or older to use Instran.</p>
               </div>
 
               {/* Human Verification */}

@@ -47,7 +47,7 @@ export default function HomeFeed() {
       {/* Mobile Header */}
       <div className="flex items-center justify-between md:hidden mb-4">
         <span className="text-2xl font-bold bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400 bg-clip-text text-transparent">
-          InstaClone
+          Instran
         </span>
         <div className="flex gap-3">
           <Link href="/login">
