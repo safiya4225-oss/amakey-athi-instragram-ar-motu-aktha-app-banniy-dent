@@ -14,23 +14,34 @@ The template is a clean Next.js 16 starter with TypeScript and Tailwind CSS 4. I
 - [x] ESLint configuration
 - [x] Memory bank documentation
 - [x] Recipe system for common features
+- [x] Instagram-like social media app (InstaClone)
+  - Home feed with stories, like/bookmark/share actions
+  - Explore page with image grid and hover overlays
+  - Profile page with follow button, highlights, post grid, tabs
+  - Responsive sidebar (desktop) + bottom nav (mobile)
 
 ## Current Structure
 
 | File/Directory | Purpose | Status |
 |----------------|---------|--------|
-| `src/app/page.tsx` | Home page | ✅ Ready |
+| `src/app/page.tsx` | Home feed page | ✅ Ready |
+| `src/app/explore/page.tsx` | Explore grid page | ✅ Ready |
+| `src/app/profile/page.tsx` | Profile page | ✅ Ready |
 | `src/app/layout.tsx` | Root layout | ✅ Ready |
 | `src/app/globals.css` | Global styles | ✅ Ready |
+| `src/components/layout/Sidebar.tsx` | Desktop sidebar + mobile bottom nav | ✅ Ready |
+| `src/components/ui/Stories.tsx` | Stories row | ✅ Ready |
+| `src/components/ui/PostCard.tsx` | Post card with like/comment/share | ✅ Ready |
 | `.kilocode/` | AI context & recipes | ✅ Ready |
 
 ## Current Focus
 
-The template is ready. Next steps depend on user requirements:
-
-1. What type of application to build
-2. What features are needed
-3. Design/branding preferences
+Instagram-like app built. The app features:
+- Dark theme (Instagram-style)
+- Stories row with gradient rings
+- Post feed with like/bookmark interactions
+- Explore page with photo grid
+- Profile page with stats, highlights, tabs
 
 ## Quick Start Guide
 
@@ -85,3 +96,4 @@ export async function GET() {
 | Date | Changes |
 |------|---------|
 | Initial | Template created with base setup |
+| 2026-04-16 | Built Instagram-like app (InstaClone) with feed, stories, explore, profile pages |
