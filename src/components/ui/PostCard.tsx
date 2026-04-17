@@ -99,12 +99,13 @@ export default function PostCard({ post }: { post: Post }) {
     const likedPosts = JSON.parse(localStorage.getItem("liked_posts") || "[]");
     return likedPosts.includes(post.id);
   });
-  const [saved, setSaved] = useState(false);
   const [likeCount, setLikeCount] = useState(() => {
-    // Get like count from localStorage or use post.likes
-    const storedLikes = localStorage.getItem(`post_likes_${post.id}`);
-    return storedLikes ? parseInt(storedLikes) : post.likes;
+    // Load like count from localStorage or use default
+    const stored = localStorage.getItem(`post_likes_${post.id}`);
+    return stored ? parseInt(stored) : post.likes;
   });
+  const [showHearts, setShowHearts] = useState(false);
+  const [saved, setSaved] = useState(false);
   const [showComments, setShowComments] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
   const [comments, setComments] = useState([
@@ -119,12 +120,38 @@ export default function PostCard({ post }: { post: Post }) {
 
 
 
+  const playSound = () => {
+    // Create a simple beep sound using Web Audio API
+    const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+    const oscillator = audioContext.createOscillator();
+    const gainNode = audioContext.createGain();
+
+    oscillator.connect(gainNode);
+    gainNode.connect(audioContext.destination);
+
+    oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+    oscillator.type = 'sine';
+
+    gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+
+    oscillator.start(audioContext.currentTime);
+    oscillator.stop(audioContext.currentTime + 0.2);
+  };
+
   const handleLike = () => {
     const newLiked = !liked;
     const newLikeCount = newLiked ? likeCount + 1 : likeCount - 1;
 
     setLiked(newLiked);
     setLikeCount(newLikeCount);
+
+    // Play sound effect and show animation
+    if (newLiked) {
+      playSound();
+      setShowHearts(true);
+      setTimeout(() => setShowHearts(false), 1000);
+    }
 
     // Store like state and count in localStorage
     const likedPosts = JSON.parse(localStorage.getItem("liked_posts") || "[]");
@@ -146,6 +173,36 @@ export default function PostCard({ post }: { post: Post }) {
     setShowShareModal(true);
   };
 
+  const shareToFacebook = () => {
+    const url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}`;
+    window.open(url, '_blank');
+    setShowShareModal(false);
+  };
+
+  const shareToTwitter = () => {
+    const text = `Check out this post: ${post.caption}`;
+    const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(window.location.href)}`;
+    window.open(url, '_blank');
+    setShowShareModal(false);
+  };
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      alert('Link copied to clipboard!');
+      setShowShareModal(false);
+    } catch (err) {
+      alert('Failed to copy link');
+    }
+  };
+
+  const shareToWhatsApp = () => {
+    const text = `Check out this post: ${post.caption} ${window.location.href}`;
+    const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+    window.open(url, '_blank');
+    setShowShareModal(false);
+  };
+
   const addComment = () => {
     if (!newComment.trim()) return;
     const comment = {
@@ -157,6 +214,8 @@ export default function PostCard({ post }: { post: Post }) {
     };
     setComments([comment, ...comments]);
     setNewComment("");
+    // Play sound effect for comment
+    playSound();
   };
 
   const handleCommentLike = (commentId: number) => {
@@ -212,9 +271,36 @@ export default function PostCard({ post }: { post: Post }) {
       {/* Actions */}
       <div className="flex items-center justify-between px-1 pt-3">
         <div className="flex items-center gap-4">
-          <button onClick={handleLike} className="hover:opacity-70 transition-opacity active:scale-125 transform transition-transform">
-            <HeartIcon filled={liked} />
-          </button>
+          <div className="relative">
+            <button onClick={handleLike} className="hover:opacity-70 transition-opacity active:scale-125 transform transition-transform">
+              <HeartIcon filled={liked} />
+            </button>
+            {showHearts && (
+              <div className="absolute inset-0 pointer-events-none">
+                {[...Array(6)].map((_, i) => (
+                  <div
+                    key={i}
+                    className="absolute animate-ping"
+                    style={{
+                      left: '50%',
+                      top: '50%',
+                      transform: `translate(-50%, -50%) rotate(${i * 60}deg) translateY(-30px)`,
+                      animationDelay: `${i * 0.1}s`,
+                    }}
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      className="w-4 h-4 text-red-500"
+                    >
+                      <path d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+                    </svg>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
           <button onClick={handleComment} className="hover:opacity-70 transition-opacity">
             <CommentIcon />
           </button>
@@ -329,29 +415,29 @@ export default function PostCard({ post }: { post: Post }) {
 
               {/* Share Options */}
               <div className="grid grid-cols-2 gap-3">
-                <button className="flex flex-col items-center gap-2 p-4 bg-neutral-900 rounded-xl hover:bg-neutral-800 transition-colors">
-                  <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center">
+                <button onClick={shareToWhatsApp} className="flex flex-col items-center gap-2 p-4 bg-neutral-900 rounded-xl hover:bg-neutral-800 transition-colors">
+                  <div className="w-10 h-10 bg-green-600 rounded-full flex items-center justify-center">
                     📱
                   </div>
-                  <span className="text-sm font-medium">Messages</span>
+                  <span className="text-sm font-medium">WhatsApp</span>
                 </button>
 
-                <button className="flex flex-col items-center gap-2 p-4 bg-neutral-900 rounded-xl hover:bg-neutral-800 transition-colors">
-                  <div className="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center">
+                <button onClick={shareToFacebook} className="flex flex-col items-center gap-2 p-4 bg-neutral-900 rounded-xl hover:bg-neutral-800 transition-colors">
+                  <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center">
                     📘
                   </div>
                   <span className="text-sm font-medium">Facebook</span>
                 </button>
 
-                <button className="flex flex-col items-center gap-2 p-4 bg-neutral-900 rounded-xl hover:bg-neutral-800 transition-colors">
+                <button onClick={shareToTwitter} className="flex flex-col items-center gap-2 p-4 bg-neutral-900 rounded-xl hover:bg-neutral-800 transition-colors">
                   <div className="w-10 h-10 bg-sky-500 rounded-full flex items-center justify-center">
                     🐦
                   </div>
                   <span className="text-sm font-medium">Twitter</span>
                 </button>
 
-                <button className="flex flex-col items-center gap-2 p-4 bg-neutral-900 rounded-xl hover:bg-neutral-800 transition-colors">
-                  <div className="w-10 h-10 bg-green-600 rounded-full flex items-center justify-center">
+                <button onClick={copyLink} className="flex flex-col items-center gap-2 p-4 bg-neutral-900 rounded-xl hover:bg-neutral-800 transition-colors">
+                  <div className="w-10 h-10 bg-neutral-600 rounded-full flex items-center justify-center">
                     📎
                   </div>
                   <span className="text-sm font-medium">Copy Link</span>

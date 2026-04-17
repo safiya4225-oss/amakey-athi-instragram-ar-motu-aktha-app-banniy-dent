@@ -34,6 +34,9 @@ function EditProfileModal({ onClose }: { onClose: () => void }) {
   const [displayName, setDisplayName] = useState(user?.displayName ?? "");
   const [username, setUsername] = useState(user?.username ?? "");
   const [bio, setBio] = useState(user?.bio ?? "");
+  const [callPermission, setCallPermission] = useState(user?.callPermission ?? "everyone");
+  const [videoVisibility, setVideoVisibility] = useState(user?.videoVisibility ?? "public");
+  const [allowDownload, setAllowDownload] = useState(user?.allowDownload ?? true);
   const avatarRef = useRef<HTMLInputElement>(null);
   const coverRef = useRef<HTMLInputElement>(null);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(user?.avatar ?? null);
@@ -50,7 +53,7 @@ function EditProfileModal({ onClose }: { onClose: () => void }) {
   };
 
   const handleSave = () => {
-    updateProfile({ displayName, username, bio, avatar: avatarPreview, coverPhoto: coverPreview });
+    updateProfile({ displayName, username, bio, avatar: avatarPreview, coverPhoto: coverPreview, callPermission, videoVisibility, allowDownload });
     onClose();
   };
 
@@ -140,6 +143,25 @@ function EditProfileModal({ onClose }: { onClose: () => void }) {
               <label className="text-xs text-neutral-400 mb-1 block">Bio</label>
               <textarea value={bio} onChange={(e) => setBio(e.target.value)} rows={3} className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-4 py-2.5 text-sm text-white outline-none focus:border-neutral-500 resize-none" />
               <p className="text-xs text-neutral-600 mt-1 text-right">{bio.length}/150</p>
+            </div>
+            <div>
+              <label className="text-xs text-neutral-400 mb-1 block">Who can call you</label>
+              <select value={callPermission} onChange={(e) => setCallPermission(e.target.value as "everyone" | "followers" | "nobody")} className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-4 py-2.5 text-sm text-white outline-none focus:border-neutral-500">
+                <option value="everyone">Everyone</option>
+                <option value="followers">Followers only</option>
+                <option value="nobody">Nobody</option>
+              </select>
+            </div>
+            <div>
+              <label className="text-xs text-neutral-400 mb-1 block">Video visibility</label>
+              <select value={videoVisibility} onChange={(e) => setVideoVisibility(e.target.value as "public" | "private")} className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-4 py-2.5 text-sm text-white outline-none focus:border-neutral-500">
+                <option value="public">Public</option>
+                <option value="private">Private</option>
+              </select>
+            </div>
+            <div className="flex items-center gap-3">
+              <input type="checkbox" id="allowDownload" checked={allowDownload} onChange={(e) => setAllowDownload(e.target.checked)} className="w-4 h-4 text-purple-600 bg-neutral-900 border-neutral-700 rounded focus:ring-purple-500" />
+              <label htmlFor="allowDownload" className="text-sm text-white">Allow downloads on my videos</label>
             </div>
           </div>
         </div>

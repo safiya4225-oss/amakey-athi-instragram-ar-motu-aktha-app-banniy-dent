@@ -1,10 +1,37 @@
 "use client";
 
-import { useState } from "react";
+import { useState, Suspense } from "react";
+import dynamic from "next/dynamic";
 import Stories from "./Stories";
-import PostCard from "./PostCard";
 import AdCard from "./AdCard";
 import Link from "next/link";
+
+// Lazy load PostCard for better performance
+const PostCard = dynamic(() => import("./PostCard"), {
+  loading: () => <LoadingPostCard />,
+});
+
+// Loading skeleton for PostCard
+function LoadingPostCard() {
+  return (
+    <div className="bg-neutral-950 border border-neutral-800 rounded-2xl overflow-hidden animate-pulse">
+      <div className="p-4">
+        <div className="flex items-center gap-3 mb-3">
+          <div className="w-8 h-8 bg-neutral-800 rounded-full"></div>
+          <div className="flex-1">
+            <div className="h-4 bg-neutral-800 rounded w-24 mb-1"></div>
+            <div className="h-3 bg-neutral-800 rounded w-16"></div>
+          </div>
+        </div>
+        <div className="w-full aspect-square bg-neutral-800 rounded-sm mb-3"></div>
+        <div className="space-y-2">
+          <div className="h-4 bg-neutral-800 rounded w-full"></div>
+          <div className="h-4 bg-neutral-800 rounded w-3/4"></div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 const forYouPosts = [
   { id: 1, username: "alice_92", avatar: "A", image: "from-rose-400 via-fuchsia-500 to-indigo-500", caption: "Golden hour vibes 🌅 Nothing beats this view after a long hike!", likes: 1243, comments: 47, timeAgo: "2 hours ago", gradient: "from-rose-400 to-pink-600" },
@@ -88,7 +115,9 @@ export default function HomeFeed() {
       <div className="flex flex-col gap-2">
         {feedItems.map((item) =>
           item.type === "post" ? (
-            <PostCard key={item.data.id} post={item.data} />
+            <Suspense key={item.data.id} fallback={<LoadingPostCard />}>
+              <PostCard post={item.data} />
+            </Suspense>
           ) : (
             <AdCard
               key={item.key}

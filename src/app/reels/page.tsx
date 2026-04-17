@@ -129,6 +129,10 @@ function ReelCard({ reel, isActive }: { reel: Reel; isActive: boolean }) {
   const [playing, setPlaying] = useState(true);
   const [showComments, setShowComments] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
+  const [showSettingsModal, setShowSettingsModal] = useState(false);
+  const [videoQuality, setVideoQuality] = useState<"low" | "medium" | "high">("medium");
+  const [autoplay, setAutoplay] = useState(true);
+  const [volume, setVolume] = useState(0.5);
   const [reelComments, setReelComments] = useState(() => [
     { id: 1, username: "alice_92", text: "Amazing video! 🔥", likes: 12, liked: false, timestamp: Date.now() - 3600000 },
     { id: 2, username: "bob_dev", text: "Love the editing!", likes: 8, liked: false, timestamp: Date.now() - 7200000 },
@@ -335,6 +339,14 @@ function ReelCard({ reel, isActive }: { reel: Reel; isActive: boolean }) {
             ) : (
               <path d="M13.5 4.06c0-1.336-1.616-2.005-2.56-1.06l-4.5 4.5H4.508c-1.141 0-2.318.664-2.66 1.905A9.76 9.76 0 001.5 12c0 .898.121 1.768.35 2.595.341 1.24 1.518 1.905 2.659 1.905h1.93l4.5 4.5c.945.945 2.561.276 2.561-1.06V4.06zM18.584 5.106a.75.75 0 011.06 0c3.808 3.807 3.808 9.98 0 13.788a.75.75 0 11-1.06-1.06 8.25 8.25 0 000-11.668.75.75 0 010-1.06z" />
             )}
+          </svg>
+        </button>
+
+        {/* Settings */}
+        <button onClick={() => setShowSettingsModal(true)} className="flex flex-col items-center gap-1">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth={2} className="w-6 h-6">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a6.759 6.759 0 010 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 010-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28z" />
+            <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
           </svg>
         </button>
 
@@ -590,6 +602,72 @@ function ReelCard({ reel, isActive }: { reel: Reel; isActive: boolean }) {
                   >
                     Copy
                   </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Video Settings Modal */}
+      {showSettingsModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+          <div className="bg-neutral-950 border border-neutral-800 rounded-2xl w-full max-w-md overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-neutral-800">
+              <h2 className="font-semibold">Video Settings</h2>
+              <button onClick={() => setShowSettingsModal(false)} className="text-neutral-400 hover:text-white">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-6 h-6">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <div className="p-5 space-y-6">
+              {/* Video Quality */}
+              <div>
+                <label className="text-sm font-medium text-white mb-3 block">Video Quality</label>
+                <div className="flex gap-2">
+                  {["low", "medium", "high"].map((quality) => (
+                    <button
+                      key={quality}
+                      onClick={() => setVideoQuality(quality as "low" | "medium" | "high")}
+                      className={`flex-1 px-3 py-2 rounded-lg text-sm font-medium transition-colors capitalize ${
+                        videoQuality === quality ? "bg-purple-600 text-white" : "bg-neutral-800 text-neutral-300 hover:bg-neutral-700"
+                      }`}
+                    >
+                      {quality}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Autoplay */}
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium text-white">Autoplay</span>
+                <button
+                  onClick={() => setAutoplay(!autoplay)}
+                  className={`relative w-11 h-6 rounded-full transition-colors ${autoplay ? "bg-purple-600" : "bg-neutral-600"}`}
+                >
+                  <div className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition-transform ${autoplay ? "translate-x-5" : "translate-x-0"}`} />
+                </button>
+              </div>
+
+              {/* Volume */}
+              <div>
+                <label className="text-sm font-medium text-white mb-3 block">Volume</label>
+                <input
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.1"
+                  value={volume}
+                  onChange={(e) => setVolume(parseFloat(e.target.value))}
+                  className="w-full h-2 bg-neutral-700 rounded-lg appearance-none cursor-pointer slider"
+                />
+                <div className="flex justify-between text-xs text-neutral-400 mt-1">
+                  <span>0%</span>
+                  <span>{Math.round(volume * 100)}%</span>
+                  <span>100%</span>
                 </div>
               </div>
             </div>

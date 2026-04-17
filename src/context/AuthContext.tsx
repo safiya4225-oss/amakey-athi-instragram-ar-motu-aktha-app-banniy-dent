@@ -17,6 +17,9 @@ export interface User {
   verified: boolean;
   isMonetized: boolean;
   paymentMethods: PaymentMethod[];
+  callPermission: "everyone" | "followers" | "nobody";
+  videoVisibility: "public" | "private";
+  allowDownload: boolean;
 }
 
 export interface PaymentMethod {
@@ -78,120 +81,11 @@ const BASE_USER: User = {
   posts: 0,
   verified: false,
   isMonetized: false,
-  paymentMethods: [],
-};
-
-// Mock users for reels/explore and profiles
-export let MOCK_USERS: User[] = [
-  {
-    id: "alice_92",
-    username: "alice_92",
-    displayName: "Alice",
-    email: "alice@example.com",
-    avatar: null,
-    coverPhoto: null,
-    bio: "Travel enthusiast 🌍 Photography | Travel",
-    dateOfBirth: "1995-03-15",
-    followers: 12500,
-    following: 340,
-    posts: 42,
-    verified: true,
-    isMonetized: true,
-    paymentMethods: [],
-  },
-  {
-    id: "bob_dev",
-    username: "bob_dev",
-    displayName: "Bob Developer",
-    email: "bob@example.com",
-    avatar: null,
-    coverPhoto: null,
-    bio: "Full-stack dev | Open source lover",
-    dateOfBirth: "1992-07-22",
-    followers: 8900,
-    following: 210,
-    posts: 28,
-    verified: false,
-    isMonetized: true,
-    paymentMethods: [],
-  },
-  {
-    id: "carol_art",
-    username: "carol_art",
-    displayName: "Carol Art",
-    email: "carol@example.com",
-    avatar: null,
-    coverPhoto: null,
-    bio: "Digital artist | Commissions open",
-    dateOfBirth: "1998-11-05",
-    followers: 25000,
-    following: 180,
-    posts: 63,
-    verified: true,
-    isMonetized: true,
-    paymentMethods: [],
-  },
-  {
-    id: "dave_photo",
-    username: "dave_photo",
-    displayName: "Dave Photography",
-    email: "dave@example.com",
-    avatar: null,
-    coverPhoto: null,
-    bio: "Capturing moments 📸",
-    dateOfBirth: "1990-01-20",
-    followers: 45200,
-    following: 567,
-    posts: 156,
-    verified: true,
-    isMonetized: true,
-    paymentMethods: [],
-  },
-];
-
-export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(() => {
-    if (typeof window === "undefined") return null;
-    try {
-      const stored = localStorage.getItem("instaclone_user");
-      return stored ? (JSON.parse(stored) as User) : null;
-    } catch {
-      return null;
-    }
-  });
-  const [isLoading, setIsLoading] = useState(false);
-  const [followedUsers, setFollowedUsers] = useState<Set<string>>(() => {
-    if (typeof window === "undefined") return new Set();
-    try {
-      const stored = localStorage.getItem("instaclone_follows");
-      return stored ? new Set(JSON.parse(stored)) : new Set();
-    } catch {
-      return new Set();
-    }
-  });
-  const [conversations, setConversations] = useState<Conversation[]>(() => {
-    if (typeof window === "undefined") return [];
-    try {
-      const stored = localStorage.getItem("instaclone_conversations");
-      return stored ? JSON.parse(stored) : [];
-    } catch {
-      return [];
-    }
-  });
-  const [messages, setMessages] = useState<Message[]>(() => {
-    if (typeof window === "undefined") return [];
-    try {
-      const stored = localStorage.getItem("instaclone_messages");
-      return stored ? JSON.parse(stored).map((m: any) => ({ ...m, timestamp: new Date(m.timestamp) })) : [];
-    } catch {
-      return [];
-    }
-  });
-
-  const persistUser = (u: User) => {
-    setUser(u);
-    localStorage.setItem("instaclone_user", JSON.stringify(u));
-  };
+        paymentMethods: [],
+        callPermission: "everyone",
+        videoVisibility: "public",
+        allowDownload: true,
+      };
 
   const persistFollows = (follows: Set<string>) => {
     setFollowedUsers(follows);
@@ -366,6 +260,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         verified: false,
         isMonetized: false,
         paymentMethods: [],
+  callPermission: "everyone",
+  videoVisibility: "public",
+  allowDownload: true,
       };
       updatedConvos = [
         {
