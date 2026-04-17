@@ -108,9 +108,12 @@ export default function PostCard({ post }: { post: Post }) {
   const [showComments, setShowComments] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
   const [comments, setComments] = useState([
-    { id: 1, username: "alice_92", text: "Beautiful! 😍", likes: 5 },
-    { id: 2, username: "bob_dev", text: "Great shot!", likes: 2 },
-    { id: 3, username: "carol_art", text: "Love this ❤️", likes: 8 },
+    { id: 1, username: "alice_92", text: "Beautiful! 😍", likes: 5, liked: false },
+    { id: 2, username: "bob_dev", text: "Great shot!", likes: 2, liked: false },
+    { id: 3, username: "carol_art", text: "Love this ❤️", likes: 8, liked: false },
+    { id: 4, username: "dave_photo", text: "Amazing photography skills!", likes: 12, liked: false },
+    { id: 5, username: "emma_art", text: "This is pure art! 🎨", likes: 6, liked: false },
+    { id: 6, username: "frank_dev", text: "Code and creativity combined perfectly", likes: 9, liked: false },
   ]);
   const [newComment, setNewComment] = useState("");
 
@@ -150,9 +153,24 @@ export default function PostCard({ post }: { post: Post }) {
       username: user?.username || "guest_user",
       text: newComment,
       likes: 0,
+      liked: false,
     };
     setComments([comment, ...comments]);
     setNewComment("");
+  };
+
+  const handleCommentLike = (commentId: number) => {
+    setComments(comments.map(comment => {
+      if (comment.id === commentId) {
+        const newLiked = !comment.liked;
+        return {
+          ...comment,
+          liked: newLiked,
+          likes: newLiked ? comment.likes + 1 : Math.max(0, comment.likes - 1)
+        };
+      }
+      return comment;
+    }));
   };
 
   return (
@@ -268,7 +286,10 @@ export default function PostCard({ post }: { post: Post }) {
                   </p>
                   <div className="flex items-center gap-4 mt-1">
                     <span className="text-xs text-neutral-500">2h</span>
-                    <button className="text-xs text-neutral-500 hover:text-neutral-300 transition-colors">
+                    <button
+                      onClick={() => handleCommentLike(comment.id)}
+                      className="text-xs text-neutral-500 hover:text-neutral-300 transition-colors"
+                    >
                       {comment.likes} likes
                     </button>
                     <button className="text-xs text-neutral-500 hover:text-neutral-300 transition-colors">
@@ -276,8 +297,11 @@ export default function PostCard({ post }: { post: Post }) {
                     </button>
                   </div>
                 </div>
-                <button className="text-neutral-500 hover:text-red-500 transition-colors">
-                  <HeartIcon filled={false} />
+                <button
+                  onClick={() => handleCommentLike(comment.id)}
+                  className="text-neutral-500 hover:text-red-500 transition-colors"
+                >
+                  <HeartIcon filled={comment.liked} />
                 </button>
               </div>
             ))}

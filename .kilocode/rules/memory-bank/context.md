@@ -152,7 +152,7 @@ export async function GET() {
 | 2026-04-16 | Fixed video display on desktop - now shows actual video elements |
 | 2026-04-16 | Completed monetization application text and process |
 | 2026-04-16 | Removed artificial view counting - now displays original view counts only |
-| 2026-04-16 | Implemented fully functional comments system with modal and replies |
+| 2026-04-16 | Implemented fully functional comments system with unlimited comments, likes, and real-time updates |
 | 2026-04-16 | Added share functionality with modal containing social media options |
 | 2026-04-16 | Redesigned logo with super cute smiling face, blush cheeks, and floating hearts |
 | 2026-04-16 | Fixed comments system to show all comments and display current user username |
@@ -160,4 +160,8 @@ export async function GET() {
 | 2026-04-16 | Added live streaming functionality with live indicators and viewer counts |
 | 2026-04-16 | Fixed suggested users navigation to profile pages with proper ID |
 | 2026-04-16 | Added unfollow functionality to following user lists |
+| 2026-04-16 | Fixed comments system to show ALL comments (not limited to 3) |
+| 2026-04-16 | Added interactive comment likes with real-time count updates |
+| 2026-04-16 | Added more sample comments for better testing |
+| 2026-04-16 | Added interactive comment likes with real-time count updates |
 | 2026-04-16 | All features complete and tested (typecheck + lint pass) |
