@@ -1,4 +1,8 @@
+"use client";
+
+import { useState } from "react";
 import Sidebar from "@/components/layout/Sidebar";
+import { useAuth } from "@/context/AuthContext";
 
 const exploreItems = [
   { id: 1, gradient: "from-rose-400 via-fuchsia-500 to-indigo-500", isVideo: false, likes: "12.4K" },
@@ -16,6 +20,20 @@ const exploreItems = [
 ];
 
 export default function ExplorePage() {
+  const { MOCK_USERS } = useAuth();
+  const [searchQuery, setSearchQuery] = useState("");
+  const [showResults, setShowResults] = useState(false);
+
+  // Filter users based on search query
+  const filteredUsers = MOCK_USERS.filter(user =>
+    user.username.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    user.displayName.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  // Filter explore items based on search (show all if no search)
+  const filteredItems = searchQuery ? exploreItems.filter(item =>
+    item.likes.includes(searchQuery) || item.isVideo.toString().includes(searchQuery)
+  ) : exploreItems;
   return (
     <div className="min-h-screen bg-black">
       <Sidebar />
@@ -27,9 +45,61 @@ export default function ExplorePage() {
             <div className="relative">
               <input
                 type="text"
-                placeholder="Search"
+                placeholder="Search users or content..."
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setShowResults(e.target.value.length > 0);
+                }}
                 className="w-full bg-neutral-800 text-white placeholder-neutral-500 rounded-lg px-10 py-2.5 text-sm outline-none focus:ring-1 focus:ring-neutral-600"
               />
+
+              {/* Search Results */}
+              {showResults && (
+                <div className="absolute top-full mt-2 w-full bg-neutral-900 border border-neutral-700 rounded-lg max-h-64 overflow-y-auto z-10">
+                  {/* Users */}
+                  {filteredUsers.length > 0 && (
+                    <div>
+                      <div className="px-4 py-2 text-xs font-semibold text-neutral-400 uppercase tracking-wider border-b border-neutral-700">
+                        Users
+                      </div>
+                      {filteredUsers.slice(0, 5).map((user) => (
+                        <button
+                          key={user.id}
+                          onClick={() => window.location.href = `/profile/${user.username}`}
+                          className="w-full flex items-center gap-3 px-4 py-3 hover:bg-neutral-800 transition-colors"
+                        >
+                          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center font-bold text-sm">
+                            {user.displayName[0].toUpperCase()}
+                          </div>
+                          <div className="text-left">
+                            <p className="font-semibold text-sm">{user.displayName}</p>
+                            <p className="text-xs text-neutral-500">@{user.username} • {user.followers.toLocaleString()} followers</p>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Posts/Videos */}
+                  {filteredItems.length > 0 && searchQuery && (
+                    <div>
+                      <div className="px-4 py-2 text-xs font-semibold text-neutral-400 uppercase tracking-wider border-b border-neutral-700">
+                        Posts & Videos
+                      </div>
+                      <div className="px-4 py-2 text-sm text-neutral-400">
+                        Found {filteredItems.length} items matching &quot;{searchQuery}&quot;
+                      </div>
+                    </div>
+                  )}
+
+                  {filteredUsers.length === 0 && filteredItems.length === 0 && (
+                    <div className="px-4 py-4 text-center text-neutral-400">
+                      No results found for &quot;{searchQuery}&quot;
+                    </div>
+                  )}
+                </div>
+              )}
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"
@@ -49,7 +119,7 @@ export default function ExplorePage() {
 
           {/* Grid */}
           <div className="grid grid-cols-3 gap-0.5">
-            {exploreItems.map((item, index) => {
+            {filteredItems.map((item, index) => {
               // Make every 7th and 8th item in the pattern larger (span 2)
               const isLarge = index % 7 === 0;
               return (

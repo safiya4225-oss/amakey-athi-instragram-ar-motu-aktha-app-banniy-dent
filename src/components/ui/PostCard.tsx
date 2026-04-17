@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
+import { useAuth } from "@/context/AuthContext";
 
 interface Post {
   id: number;
@@ -92,6 +93,7 @@ function BookmarkIcon({ saved }: { saved: boolean }) {
 
 export default function PostCard({ post }: { post: Post }) {
   const postRef = useRef<HTMLDivElement>(null);
+  const { user } = useAuth();
   const [liked, setLiked] = useState(() => {
     // Check if this post was liked (stored in localStorage)
     const likedPosts = JSON.parse(localStorage.getItem("liked_posts") || "[]");
@@ -145,7 +147,7 @@ export default function PostCard({ post }: { post: Post }) {
     if (!newComment.trim()) return;
     const comment = {
       id: Date.now(),
-      username: "current_user", // In real app, this would be the logged-in user
+      username: user?.username || "guest_user",
       text: newComment,
       likes: 0,
     };
@@ -253,8 +255,8 @@ export default function PostCard({ post }: { post: Post }) {
           </div>
 
           {/* Comments List */}
-          <div className="space-y-3 px-1">
-            {comments.slice(0, 3).map((comment) => (
+          <div className="space-y-3 px-1 max-h-60 overflow-y-auto">
+            {comments.map((comment) => (
               <div key={comment.id} className="flex gap-2">
                 <div className="w-6 h-6 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-xs font-bold flex-shrink-0">
                   {comment.username[0].toUpperCase()}

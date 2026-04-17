@@ -151,6 +151,10 @@ function EditProfileModal({ onClose }: { onClose: () => void }) {
 export default function ProfilePage() {
   const { user, logout, MOCK_USERS, followUser, unfollowUser, isFollowing } = useAuth();
   const router = useRouter();
+
+  const handleSuggestedUserClick = (username: string) => {
+    router.push(`/profile/${username}`);
+  };
   const [activeTab, setActiveTab] = useState("Posts");
   const [videoTab, setVideoTab] = useState<"popular" | "latest">("popular");
   const [showEdit, setShowEdit] = useState(false);
@@ -350,7 +354,7 @@ export default function ProfilePage() {
               <h3 className="text-lg font-semibold mb-4">Suggested for you</h3>
               <div className="grid grid-cols-3 gap-4">
                 {suggestedUsers.map((suggestedUser) => (
-                  <div key={suggestedUser.id} className="flex flex-col items-center gap-3 p-4 bg-neutral-900 rounded-xl border border-neutral-800">
+                  <div key={suggestedUser.id} className="flex flex-col items-center gap-3 p-4 bg-neutral-900 rounded-xl border border-neutral-800 cursor-pointer hover:bg-neutral-800 transition-colors" onClick={() => handleSuggestedUserClick(suggestedUser.username)}>
                     <div className="w-16 h-16 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-lg font-bold">
                       {suggestedUser.displayName[0].toUpperCase()}
                     </div>
@@ -360,7 +364,10 @@ export default function ProfilePage() {
                       <p className="text-xs text-neutral-500 mt-1">{suggestedUser.followers.toLocaleString()} followers</p>
                     </div>
                     <button
-                      onClick={() => followUser(suggestedUser.id)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        followUser(suggestedUser.id.toString());
+                      }}
                       className="w-full py-1.5 text-sm font-semibold rounded-lg bg-gradient-to-r from-purple-600 to-pink-600 text-white hover:opacity-90 transition-opacity"
                     >
                       Follow
@@ -496,7 +503,10 @@ export default function ProfilePage() {
                             <p className="text-xs text-neutral-500">@{followed.username}</p>
                           </div>
                         </div>
-                        <button className="px-3 py-1 text-xs font-semibold bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg hover:opacity-90 transition-colors">
+                        <button
+                          onClick={() => unfollowUser(followed.id.toString())}
+                          className="px-3 py-1 text-xs font-semibold bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg hover:opacity-90 transition-colors"
+                        >
                           Following
                         </button>
                       </div>

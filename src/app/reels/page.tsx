@@ -88,6 +88,19 @@ const reels = [
     videoUrl: demoVideos[3],
     isAd: false,
   },
+  {
+    id: 7,
+    username: "live_streamer",
+    avatar: "L",
+    caption: "🔴 LIVE: Coding session! Join and ask questions! #coding #live",
+    likes: 25600,
+    comments: 890,
+    shares: 2300,
+    views: 45600,
+    videoUrl: demoVideos[0],
+    isAd: false,
+    isLive: true,
+  },
 ];
 
 function formatCount(n: number) {
@@ -198,6 +211,14 @@ function ReelCard({ reel, isActive }: { reel: Reel; isActive: boolean }) {
       {/* Overlay gradient */}
       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20" />
 
+      {/* Live badge */}
+      {reel.isLive && (
+        <div className="absolute top-4 left-4 bg-red-600 px-3 py-1 rounded-full text-xs font-bold text-white flex items-center gap-1">
+          <div className="w-2 h-2 bg-white rounded-full animate-pulse"></div>
+          LIVE
+        </div>
+      )}
+
       {/* Ad badge */}
       {reel.isAd && (
         <div className="absolute top-4 left-4 bg-white/20 backdrop-blur-md px-3 py-1 rounded-full text-xs font-semibold text-white border border-white/30">
@@ -304,7 +325,13 @@ function ReelCard({ reel, isActive }: { reel: Reel; isActive: boolean }) {
         <div className="flex items-center gap-2 mb-2">
           <button onClick={handleProfileClick} className="font-semibold text-sm hover:underline flex items-center gap-2">
             <span>{reel.username}</span>
-            {!reel.isAd && (
+            {reel.isLive && (
+              <div className="flex items-center gap-1">
+                <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
+                <span className="text-xs text-red-400 font-bold">LIVE</span>
+              </div>
+            )}
+            {!reel.isAd && !reel.isLive && (
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-3 h-3 text-white/70">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
               </svg>
@@ -313,7 +340,7 @@ function ReelCard({ reel, isActive }: { reel: Reel; isActive: boolean }) {
           {reel.isAd && <span className="text-xs bg-white/20 px-2 py-0.5 rounded-full">Ad</span>}
           {!reel.isAd && reel.views !== undefined && (
             <span className="text-xs bg-purple-500/20 text-purple-300 px-2 py-0.5 rounded-full border border-purple-500/30">
-              ID: {reel.id}
+              {reel.isLive ? `Watching: ${formatCount(reel.views)}` : `ID: ${reel.id}`}
             </span>
           )}
         </div>
@@ -333,7 +360,9 @@ function ReelCard({ reel, isActive }: { reel: Reel; isActive: boolean }) {
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white" className="w-4 h-4">
               <path fillRule="evenodd" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
             </svg>
-            <p className="text-xs text-white/70">{formatCount(reel.views)} views</p>
+            <p className="text-xs text-white/70">
+              {reel.isLive ? `${formatCount(reel.views)} watching` : `${formatCount(reel.views)} views`}
+            </p>
           </div>
         )}
 
