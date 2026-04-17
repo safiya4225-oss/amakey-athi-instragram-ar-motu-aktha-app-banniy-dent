@@ -129,6 +129,13 @@ function ReelCard({ reel, isActive }: { reel: Reel; isActive: boolean }) {
   const [playing, setPlaying] = useState(true);
   const [showComments, setShowComments] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
+  const [reelComments, setReelComments] = useState(() => [
+    { id: 1, username: "alice_92", text: "Amazing video! 🔥", likes: 12, liked: false, timestamp: Date.now() - 3600000 },
+    { id: 2, username: "bob_dev", text: "Love the editing!", likes: 8, liked: false, timestamp: Date.now() - 7200000 },
+    { id: 3, username: "carol_art", text: "So creative! 🎨", likes: 15, liked: false, timestamp: Date.now() - 10800000 },
+  ]);
+  const [newReelComment, setNewReelComment] = useState("");
+  const [commentSort, setCommentSort] = useState<"latest" | "oldest">("latest");
 
   const reelUserId = reel.id.toString();
   const following = isFollowing(reelUserId);
@@ -189,6 +196,38 @@ function ReelCard({ reel, isActive }: { reel: Reel; isActive: boolean }) {
     }
     setShowShareModal(true);
   };
+
+  const addReelComment = () => {
+    if (!newReelComment.trim() || !user) return;
+    const comment = {
+      id: Date.now(),
+      username: user.username,
+      text: newReelComment,
+      likes: 0,
+      liked: false,
+      timestamp: Date.now(),
+    };
+    setReelComments([comment, ...reelComments]);
+    setNewReelComment("");
+  };
+
+  const handleReelCommentLike = (commentId: number) => {
+    setReelComments(reelComments.map(comment => {
+      if (comment.id === commentId) {
+        const newLiked = !comment.liked;
+        return {
+          ...comment,
+          liked: newLiked,
+          likes: newLiked ? comment.likes + 1 : Math.max(0, comment.likes - 1)
+        };
+      }
+      return comment;
+    }));
+  };
+
+  const sortedComments = [...reelComments].sort((a, b) => {
+    return commentSort === "latest" ? b.timestamp - a.timestamp : a.timestamp - b.timestamp;
+  });
 
   return (
     <div className={`relative w-full h-full flex-shrink-0 transition-opacity duration-300 ${isActive ? "opacity-100" : "opacity-40"}`}>
@@ -389,10 +428,94 @@ function ReelCard({ reel, isActive }: { reel: Reel; isActive: boolean }) {
                 </svg>
               </button>
             </div>
-            <div className="overflow-y-auto max-h-[60vh] p-4">
-              <div className="text-center text-neutral-500 py-8">
-                <p className="text-sm">Comments feature coming soon!</p>
-                <p className="text-xs mt-1">Be the first to comment on this reel.</p>
+
+            {/* Sort Options */}
+            <div className="px-5 py-2 border-b border-neutral-800">
+              <div className="flex gap-2">
+                <button
+                  onClick={() => setCommentSort("latest")}
+                  className={`px-3 py-1 text-xs rounded-full ${commentSort === "latest" ? "bg-white text-black" : "bg-neutral-800 text-white"}`}
+                >
+                  Latest
+                </button>
+                <button
+                  onClick={() => setCommentSort("oldest")}
+                  className={`px-3 py-1 text-xs rounded-full ${commentSort === "oldest" ? "bg-white text-black" : "bg-neutral-800 text-white"}`}
+                >
+                  Oldest
+                </button>
+              </div>
+            </div>
+
+            <div className="overflow-y-auto max-h-[50vh]">
+              {/* Add Comment */}
+              {user && (
+                <div className="p-4 border-b border-neutral-800">
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={newReelComment}
+                      onChange={(e) => setNewReelComment(e.target.value)}
+                      onKeyDown={(e) => e.key === "Enter" && addReelComment()}
+                      placeholder="Add a comment..."
+                      className="flex-1 bg-neutral-900 border border-neutral-700 rounded-lg px-3 py-2 text-sm text-white placeholder-neutral-500 outline-none focus:border-neutral-500"
+                    />
+                    <button
+                      onClick={addReelComment}
+                      disabled={!newReelComment.trim()}
+                      className="px-4 py-2 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+                    >
+                      Post
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Comments List */}
+              <div className="p-4 space-y-4">
+                {sortedComments.length === 0 ? (
+                  <div className="text-center text-neutral-500 py-8">
+                    <p className="text-sm">Be the first to comment on this reel.</p>
+                  </div>
+                ) : (
+                  sortedComments.map((comment) => (
+                    <div key={comment.id} className="flex gap-3">
+                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-xs font-bold flex-shrink-0">
+                        {comment.username[0].toUpperCase()}
+                      </div>
+                      <div className="flex-1">
+                        <div className="bg-neutral-900 rounded-lg p-3">
+                          <p className="text-sm">
+                            <span className="font-semibold mr-1">{comment.username}</span>
+                            {comment.text}
+                          </p>
+                          <div className="flex items-center gap-4 mt-2">
+                            <span className="text-xs text-neutral-500">
+                              {new Date(comment.timestamp).toLocaleDateString()}
+                            </span>
+                            <button
+                              onClick={() => handleReelCommentLike(comment.id)}
+                              className="text-xs text-neutral-500 hover:text-neutral-300 transition-colors flex items-center gap-1"
+                            >
+                              <span>{comment.likes} likes</span>
+                            </button>
+                            <button className="text-xs text-neutral-500 hover:text-neutral-300 transition-colors">
+                              Reply
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => handleReelCommentLike(comment.id)}
+                        className="text-neutral-500 hover:text-red-500 transition-colors mt-3"
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill={comment.liked ? "currentColor" : "none"} stroke="currentColor" strokeWidth={2} className="w-5 h-5">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+                        </svg>
+                      </button>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
           </div>

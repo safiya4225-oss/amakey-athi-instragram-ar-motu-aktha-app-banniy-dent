@@ -23,6 +23,7 @@ export default function ExplorePage() {
   const { MOCK_USERS } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
   const [showResults, setShowResults] = useState(false);
+  const [searchFilter, setSearchFilter] = useState<"all" | "users" | "posts" | "videos">("all");
 
   // Filter users based on search query
   const filteredUsers = MOCK_USERS.filter(user =>
@@ -34,6 +35,17 @@ export default function ExplorePage() {
   const filteredItems = searchQuery ? exploreItems.filter(item =>
     item.likes.includes(searchQuery) || item.isVideo.toString().includes(searchQuery)
   ) : exploreItems;
+
+  // Trending hashtags data
+  const trendingHashtags = [
+    { tag: "#photography", posts: "2.1M", trending: true },
+    { tag: "#art", posts: "1.8M", trending: true },
+    { tag: "#nature", posts: "3.2M", trending: false },
+    { tag: "#travel", posts: "4.5M", trending: true },
+    { tag: "#food", posts: "2.9M", trending: false },
+    { tag: "#music", posts: "1.7M", trending: true },
+  ];
+
   return (
     <div className="min-h-screen bg-black">
       <Sidebar />
@@ -51,14 +63,32 @@ export default function ExplorePage() {
                   setSearchQuery(e.target.value);
                   setShowResults(e.target.value.length > 0);
                 }}
+                onFocus={() => searchQuery && setShowResults(true)}
                 className="w-full bg-neutral-800 text-white placeholder-neutral-500 rounded-lg px-10 py-2.5 text-sm outline-none focus:ring-1 focus:ring-neutral-600"
               />
 
               {/* Search Results */}
               {showResults && (
                 <div className="absolute top-full mt-2 w-full bg-neutral-900 border border-neutral-700 rounded-lg max-h-64 overflow-y-auto z-10">
+                  {/* Search Filters */}
+                  <div className="px-4 py-2 border-b border-neutral-700">
+                    <div className="flex gap-2">
+                      {["all", "users", "posts", "videos"].map((filter) => (
+                        <button
+                          key={filter}
+                          onClick={() => setSearchFilter(filter as typeof searchFilter)}
+                          className={`px-3 py-1 text-xs rounded-full capitalize ${
+                            searchFilter === filter ? "bg-white text-black" : "bg-neutral-800 text-white hover:bg-neutral-700"
+                          }`}
+                        >
+                          {filter}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
                   {/* Users */}
-                  {filteredUsers.length > 0 && (
+                  {(searchFilter === "all" || searchFilter === "users") && filteredUsers.length > 0 && (
                     <div>
                       <div className="px-4 py-2 text-xs font-semibold text-neutral-400 uppercase tracking-wider border-b border-neutral-700">
                         Users
@@ -82,10 +112,10 @@ export default function ExplorePage() {
                   )}
 
                   {/* Posts/Videos */}
-                  {filteredItems.length > 0 && searchQuery && (
+                  {(searchFilter === "all" || searchFilter === "posts" || searchFilter === "videos") && filteredItems.length > 0 && searchQuery && (
                     <div>
                       <div className="px-4 py-2 text-xs font-semibold text-neutral-400 uppercase tracking-wider border-b border-neutral-700">
-                        Posts & Videos
+                        {searchFilter === "videos" ? "Videos" : "Posts & Videos"}
                       </div>
                       <div className="px-4 py-2 text-sm text-neutral-400">
                         Found {filteredItems.length} items matching &quot;{searchQuery}&quot;
@@ -93,13 +123,14 @@ export default function ExplorePage() {
                     </div>
                   )}
 
-                  {filteredUsers.length === 0 && filteredItems.length === 0 && (
+                  {(filteredUsers.length === 0 && filteredItems.length === 0) && (
                     <div className="px-4 py-4 text-center text-neutral-400">
                       No results found for &quot;{searchQuery}&quot;
                     </div>
                   )}
                 </div>
               )}
+
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"
@@ -116,6 +147,33 @@ export default function ExplorePage() {
               </svg>
             </div>
           </div>
+
+          {/* Trending Hashtags */}
+          {!searchQuery && (
+            <div className="mb-6">
+              <h2 className="text-lg font-semibold mb-4">Trending</h2>
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                {trendingHashtags.map((hashtag, index) => (
+                  <button
+                    key={hashtag.tag}
+                    onClick={() => setSearchQuery(hashtag.tag)}
+                    className="bg-neutral-900 border border-neutral-800 rounded-xl p-4 hover:bg-neutral-800 transition-colors text-left"
+                  >
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="text-sm font-semibold">{hashtag.tag}</span>
+                      {hashtag.trending && (
+                        <div className="flex items-center gap-1">
+                          <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
+                          <span className="text-xs text-red-400">Trending</span>
+                        </div>
+                      )}
+                    </div>
+                    <p className="text-xs text-neutral-400">{hashtag.posts} posts</p>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Grid */}
           <div className="grid grid-cols-3 gap-0.5">
